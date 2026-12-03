@@ -1,19 +1,22 @@
-"""WSGI entrypoint for PythonAnywhere's standard Web app configuration.
-
-The main application is FastAPI, which is ASGI. PythonAnywhere's standard
-Web tab loads a WSGI callable named ``application``. a2wsgi bridges the two
-so the same FastAPI app can run without using PythonAnywhere's ASGI beta.
-"""
-
-import sys
-from pathlib import Path
+"""Create the ASGI event loop in the serving worker, after uWSGI forks."""
+import os
+from threading import Lock
 
 from a2wsgi import ASGIMiddleware
 
-PROJECT_DIR = Path(__file__).resolve().parent
-if str(PROJECT_DIR) not in sys.path:
-    sys.path.insert(0, str(PROJECT_DIR))
+from backend.main import app
 
-from backend.main import app  # noqa: E402
+_worker_lock = Lock()
+_worker_pid = None
+_worker_app = None
 
-application = ASGIMiddleware(app)
+
+def application(environ, start_response):
+    global _worker_pid, _worker_app
+    pid = os.getpid()
+    if _worker_pid != pid:
+        with _worker_lock:
+            if _worker_pid != pid:
+                _worker_app = ASGIMiddleware(app)
+                _worker_pid = pid
+    return _worker_app(environ, start_response)
