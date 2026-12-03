@@ -8,6 +8,7 @@ from contextlib import closing, contextmanager
 from html import escape
 from urllib.parse import urlencode, urlsplit
 from pathlib import Path
+from typing import Literal
 
 from fastapi import HTTPException
 from fastapi import Depends, FastAPI, Query
@@ -75,7 +76,7 @@ PRIVATE_EXACT = {
 }
 PRIVATE_PREFIXES = (
     "/problem/", "/problems/", "/add-mistake/", "/remove-mistake/",
-    "/is-mistake/", "/mark-solved/", "/is-solved/",
+    "/is-mistake/", "/mark-solved/", "/is-solved/", "/api/learning-records/",
 )
 
 
@@ -296,7 +297,7 @@ def safe_destination(value: str | None) -> str:
         return "/mypage"
     if target.scheme or target.netloc:
         return "/mypage"
-    if target.path not in {"/", "/mypage", "/problems-page"} and not re.fullmatch(
+    if target.path not in {"/", "/mypage", "/problems-page", "/ode", "/complex-functions"} and not re.fullmatch(
         r"/problem/[^/]+", target.path
     ):
         return "/mypage"
@@ -405,6 +406,14 @@ def init_study_tables():
                 problem_id TEXT NOT NULL,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (user_id, problem_id)
+            );
+            CREATE TABLE IF NOT EXISTS module_practice_records (
+                user_id INTEGER NOT NULL,
+                module TEXT NOT NULL,
+                problem_id TEXT NOT NULL,
+                state TEXT NOT NULL CHECK(state IN ('solved', 'review')),
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (user_id, module, problem_id)
             );
             CREATE TABLE IF NOT EXISTS study_migrations (
                 name TEXT PRIMARY KEY
@@ -527,6 +536,7 @@ def study_dashboard_data(user_id):
         "total": {"problems": total, "solved": completed, "mistakes": len(mistakes),
                   "rate": round(100 * completed / total, 1) if total else 0},
         "years": years, "mistakes": mistakes, "solved": solved,
+        "learning": [record_summary(name, user_id) for name in learning.MODULES],
     }
 
 
@@ -581,7 +591,8 @@ def module_page(name, request):
            '<a href="/login">ログイン</a><a href="/register">新規登録</a>')
     template = (TEMPLATES_DIR / "learning_module.html").read_text(encoding="utf-8")
     return site_html(template.replace("{{MODULE}}", name).replace("{{TITLE}}", title)
-                     .replace("{{NUMBER}}", number).replace("{{AUTH_NAV}}", nav),
+                     .replace("{{NUMBER}}", number).replace("{{AUTH_NAV}}", nav)
+                     .replace("{{ACCOUNT}}", "yes" if signed_in_user_id(request) else "no"),
                      headers={"Cache-Control": "private, no-store"}, active=name)
 
 
@@ -600,15 +611,72 @@ def learning_overview(name: str):
     return learning.overview(name)
 
 
+def module_progress(name, user_id):
+    bank = learning.course(name)["problems"]
+    valid = {p["id"]: p for p in bank}
+    with db_connection() as conn:
+        saved = conn.execute("""
+            SELECT problem_id, state, updated_at
+            FROM module_practice_records WHERE user_id = ? AND module = ?
+            ORDER BY updated_at DESC, problem_id
+        """, (user_id, name)).fetchall()
+    rows = [row for row in saved if row["problem_id"] in valid]
+    last = valid[rows[0]["problem_id"]] if rows else None
+    return {
+        "module": name, "title": learning.MODULES[name][0], "total": len(bank),
+        "solved": sum(r["state"] == "solved" for r in rows),
+        "review": sum(r["state"] == "review" for r in rows),
+        "last_topic": last["topic"] if last else None,
+        "records": {r["problem_id"]: r["state"] for r in rows},
+    }
+
+
+def record_summary(name, user_id):
+    return {key: value for key, value in module_progress(name, user_id).items() if key != "records"}
+
+
+@app.get("/api/learning-records/{name}")
+def learning_records(name: str, user_id: int = Depends(require_user)):
+    return module_progress(name, user_id)
+
+
+@app.post("/api/learning-records/{name}/{problem_id}")
+def set_learning_record(
+    name: str,
+    problem_id: str,
+    state: Literal["solved", "review", "clear"] = Form(...),
+    user_id: int = Depends(require_user),
+):
+    if not any(problem["id"] == problem_id for problem in learning.course(name)["problems"]):
+        raise HTTPException(status_code=404, detail="Practice problem not found")
+    with db_connection() as conn, conn:
+        if state == "clear":
+            conn.execute("""DELETE FROM module_practice_records
+                            WHERE user_id = ? AND module = ? AND problem_id = ?""", (user_id, name, problem_id))
+        else:
+            conn.execute("""
+                INSERT INTO module_practice_records (user_id, module, problem_id, state, updated_at)
+                VALUES (?, ?, ?, ?, strftime('%Y-%m-%d %H:%M:%f', 'now'))
+                ON CONFLICT(user_id, module, problem_id) DO UPDATE
+                SET state = excluded.state, updated_at = excluded.updated_at
+            """, (user_id, name, problem_id, state))
+    return module_progress(name, user_id)
+
+
 @app.get("/api/learning/{name}/practice")
 def learning_practice(
     name: str,
+    request: Request,
     topic: str = Query(default="", max_length=120),
     seen: str = Query(default="", max_length=4096),
     previous: str = Query(default="", max_length=80),
+    mode: Literal["all", "unseen", "review"] = "all",
 ):
-    return JSONResponse(learning.draw(name, topic, seen, previous),
-                        headers={"Cache-Control": "no-store"})
+    records = None
+    if mode != "all":
+        records = module_progress(name, require_user(request))["records"]
+    return JSONResponse(learning.draw(name, topic, seen, previous, records, mode),
+                        headers={"Cache-Control": "no-store" if mode == "all" else "private, no-store"})
 
 
 @app.get("/knowledge")

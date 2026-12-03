@@ -265,6 +265,20 @@
     }
     .question-jump-title { color: var(--archive-muted); font-size: 13px; margin-right: 4px; }
     .year-question, .year-context { min-width: 0; }
+    .archive-practice-tools { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .archive-practice-tools button {
+      min-height:44px; padding:8px 12px; border:1px solid #b6cce8; border-radius:8px;
+      color:#174286; background:#f1f7ff; font:inherit; font-weight:650; cursor:pointer;
+    }
+    .year-question .solution-block summary { color:var(--archive-link); font-weight:750; cursor:pointer; }
+    .year-question .solution-block summary:focus-visible { outline:2px solid #2563eb; }
+    @media print {
+      .site-header, .archive-links, .question-jump, .archive-practice-tools,
+      .detail-link, .archive-skip, .skip-link { display:none !important; }
+      body { background:white !important; }
+      .card { box-shadow:none !important; border-color:#b3b3b3 !important; }
+      .year-question h2, .year-question h3 { break-after:avoid; }
+    }
     .archive-main .year-context { border-left: 4px solid #759acb; background: #fdfefe; }
     .year-question { scroll-margin-top: 12px; }
     .archive-main .year-question:target { border-color: #376da8; }
@@ -694,6 +708,23 @@ function renderArchive() {
   jump.append(makeElement("strong", "小問へ移動", "question-jump-title"));
   for (const p of questions) jump.append(makeLink("#" + encodeURIComponent(p.id), p.id));
   root.append(jump);
+  const tools = makeElement("div", "", "archive-practice-tools");
+  const visibility = makeElement("button", "解答をまとめて隠す");
+  const printButton = makeElement("button", "表示内容を印刷");
+  visibility.type = printButton.type = "button";
+  const items = [];
+  const updateVisibility = () => {
+    const anyOpen = items.some(item => item.open);
+    visibility.textContent = anyOpen ? "解答をまとめて隠す" : "解答をまとめて表示";
+  };
+  visibility.addEventListener("click", () => {
+    const open = !items.some(item => item.open);
+    items.forEach(item => { item.open = open; });
+    updateVisibility();
+  });
+  printButton.addEventListener("click", () => window.print());
+  tools.append(visibility, printButton);
+  root.append(tools);
 
   let previousCommon;
   for (const p of questions) {
@@ -707,8 +738,11 @@ function renderArchive() {
       root.append(context);
       previousCommon = p.common_text;
     }
-    const solution = makeElement("div", "", "solution-block");
-    solution.append(makeElement("h3", "解答例"), makeElement("div", p.solution_text, "year-math"));
+    const solution = makeElement("details", "", "solution-block");
+    solution.open = true;
+    solution.append(makeElement("summary", "解答例"), makeElement("div", p.solution_text, "year-math"));
+    solution.addEventListener("toggle", updateVisibility);
+    items.push(solution);
     article.append(makeElement("h2", p.id),
       makeElement("h3", "問題"), makeElement("div", p.problem_text, "year-math"),
       solution,

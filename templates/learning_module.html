@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{TITLE}} | 京大最適化学習サイト</title>
   <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/learning.css">
+  <link rel="stylesheet" href="/static/learning.css?v=2">
   <script>
     window.MathJax = {
       tex: {
@@ -16,9 +16,9 @@
     };
   </script>
   <script async id="mathjax" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-  <script defer src="/static/learning.js"></script>
+  <script defer src="/static/learning.js?v=2"></script>
 </head>
-<body class="module-page" data-module="{{MODULE}}">
+<body class="module-page" data-module="{{MODULE}}" data-account="{{ACCOUNT}}">
   <a class="mk-skip" href="#main">本文へ移動</a>
   <header class="site-header">
     <a class="site-logo" href="/">京大最適化学習サイト</a>
@@ -61,7 +61,16 @@
           <div class="mk-controls">
             <div><label for="practice-topic">出題範囲</label><select id="practice-topic">
               <option value="">すべての分野</option></select></div>
+            <div id="practice-mode-wrap" hidden><label for="practice-mode">出題モード</label>
+              <select id="practice-mode"><option value="all">ランダム</option>
+                <option value="unseen">未記録の問題</option><option value="review">要復習の問題</option>
+              </select>
+            </div>
             <button type="button" id="draw-practice" class="mk-button">問題を生成</button>
+          </div>
+          <div class="mk-record-summary" id="practice-record-summary">
+            <a id="practice-login" href="/login">ログインして演習結果を保存</a>
+            <span id="practice-record-count" hidden></span>
           </div>
           <p id="practice-count" class="mk-muted" aria-live="polite"></p>
           <p id="practice-status" class="mk-status" role="status"></p>

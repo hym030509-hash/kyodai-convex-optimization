@@ -33,11 +33,19 @@ def overview(name):
     } | {"topics": [{"name": k, "count": v} for k, v in topics.items()], "total": sum(topics.values())}
 
 
-def draw(name, topic="", seen="", previous=""):
+def draw(name, topic="", seen="", previous="", records=None, mode="all"):
     all_questions = course(name)["problems"]
     bank = [p for p in all_questions if not topic or practice_topic(p) == topic]
     if not bank:
         raise HTTPException(status_code=404, detail="Practice topic not found")
+    if mode != "all":
+        records = records or {}
+        if mode == "review":
+            bank = [p for p in bank if records.get(p["id"]) == "review"]
+        elif mode == "unseen":
+            bank = [p for p in bank if p["id"] not in records]
+        if not bank:
+            return {"problem": None, "restarted": False, "total": 0}
     known = {p["id"] for p in bank}
     already_drawn = set(seen.split(",")) & known
     left = [p for p in bank if p["id"] not in already_drawn]

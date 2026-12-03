@@ -91,6 +91,12 @@
             <h2 id="years-heading">年度別進捗</h2>
             <div id="year-progress-list" class="year-grid"></div>
         </section>
+
+        <section class="mypage-section" aria-labelledby="module-progress-title">
+            <h2 id="module-progress-title">分野別演習の記録</h2>
+            <p class="section-intro">常微分方程と複素関数の記録です。過去問の集計には含めません。</p>
+            <div id="module-progress-list" class="year-grid"></div>
+        </section>
         <section class="mypage-section" aria-labelledby="mistakes-heading">
             <h2 id="mistakes-heading" tabindex="-1">間違いノート</h2>
             <p class="section-intro">保存した問題を開いて復習できます。</p>
@@ -204,6 +210,25 @@ function render(data) {
     appendProgress(progress, "総合進捗", total.solved, total.problems, total.rate);
     byId("solved-count").textContent = numberText(count(total.solved)) + " 問";
     byId("mistake-count").textContent = numberText(count(total.mistakes)) + " 問";
+    const moduleList = byId("module-progress-list");
+    moduleList.replaceChildren();
+    for (const module of data.learning || []) {
+        const url = {ode:"/ode", complex:"/complex-functions"}[module.module];
+        if (!url) continue;
+        const card = node("div", undefined, "year-progress-card");
+        const heading = node("strong", module.title);
+        const stats = node("p", `解けた ${count(module.solved)} / ${count(module.total)} 問 ・ 要復習 ${count(module.review)} 問`, "entry-meta");
+        card.append(heading, stats);
+        if (module.last_topic) card.append(node("p", "前回の分野：" + module.last_topic, "entry-meta"));
+        const links = node("div", undefined, "quick-links");
+        const next = node("a", "演習を続ける");
+        next.href = url + "?mode=unseen#practice";
+        const review = node("a", "要復習を解く");
+        review.href = url + "?mode=review#practice";
+        links.append(next, review);
+        card.append(links);
+        moduleList.append(card);
+    }
     const yearList = byId("year-progress-list");
     yearList.replaceChildren();
     if (!years.length) yearList.append(node("p", "年度別の問題はまだありません。", "empty-box"));

@@ -98,6 +98,36 @@ class StudyAccessTest(unittest.TestCase):
             self.assertEqual(c.get("/login", params={"next": "/problems-page?year=2012#H24-iii"}).headers["Location"],
                              "/problems-page?year=2012#H24-iii")
 
+    def test_module_practice_records_and_review_mode_are_per_account(self):
+        prefix = "/api/learning"
+        records = "/api/learning-records"
+        with self.client() as guest, self.client() as a, self.client() as b:
+            self.assertEqual(guest.get(f"{records}/ode").status_code, 401)
+            self.assertEqual(guest.get(f"{prefix}/ode/practice?mode=review").status_code, 401)
+            self.assertEqual(guest.post(f"{records}/ode/ode-1", data={"state": "review"}).status_code, 401)
+            self.assertEqual(guest.get(f"{prefix}/ode/practice").status_code, 200)
+            self.signup_and_login(a, "practice-a", "/ode?mode=unseen#practice")
+            self.signup_and_login(b, "practice-b", "/complex-functions")
+            question = a.get(f"{prefix}/ode/practice").json()["problem"]
+            problem_id = question["id"]
+            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=review").json()["problem"], None)
+            self.assertEqual(a.post(f"{records}/ode/does-not-exist", data={"state": "review"}).status_code, 404)
+            self.assertEqual(a.post(f"{records}/ode/{problem_id}", data={"state":"bad"}).status_code, 422)
+            saved = a.post(f"{records}/ode/{problem_id}", data={"state": "review"}).json()
+            self.assertEqual(saved["review"], 1)
+            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=review").json()["problem"]["id"], problem_id)
+            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=unseen").json()["total"], 23)
+            self.assertEqual(b.get(f"{records}/ode").json()["records"], {})
+            self.assertIsNone(b.get(f"{prefix}/ode/practice?mode=review").json()["problem"])
+            self.assertEqual(a.post(f"{records}/ode/{problem_id}", data={"state":"solved"}).json()["solved"], 1)
+            result = a.get("/study-dashboard").json()
+            self.assertEqual(result["total"]["solved"], 0)
+            self.assertEqual(result["learning"][0]["solved"], 1)
+            self.assertEqual(result["learning"][0]["review"], 0)
+            self.assertEqual(a.post(f"{records}/ode/{problem_id}", data={"state":"clear"}).json()["records"], {})
+            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=unseen").json()["total"], 24)
+            self.assertEqual(a.get(f"{records}/ode").headers["Cache-Control"], "private, no-store")
+
     def test_legacy_shared_wrong_answers_are_preserved_not_attributed(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "legacy.db"

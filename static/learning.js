@@ -11,7 +11,14 @@
   const practiceStatus = find("practice-status");
   const result = find("practice-result");
   const progress = find("practice-count");
+  const mode = find("practice-mode");
+  const recordSummary = find("practice-record-count");
+  const login = find("practice-login");
+  const recordEndpoint = "/api/learning-records/" + name;
+  let account = document.body.dataset.account === "yes";
+  let recordData = null;
   let content, state = {}, mathQueue = Promise.resolve();
+  login.href = "/login?" + new URLSearchParams({next:location.pathname + location.search + "#practice"});
   const storageKey = "learning-practice:" + name + ":1";
   try { state = JSON.parse(sessionStorage.getItem(storageKey)) || {}; } catch (_) {}
   if (typeof state !== "object" || Array.isArray(state)) state = {};
@@ -57,9 +64,13 @@
     return details;
   }
 
-  async function request(url) {
-    const response = await fetch(url, {headers: {Accept: "application/json"}});
-    if (!response.ok) throw new Error("Request failed");
+  async function request(url, options) {
+    const response = await fetch(url, {headers: {Accept: "application/json"}, ...options});
+    if (!response.ok) {
+      const error = new Error("Request failed");
+      error.status = response.status;
+      throw error;
+    }
     return response.json();
   }
 
@@ -108,7 +119,8 @@
   }
 
   function queue() {
-    const key = select.selectedIndex === 0 ? "all" : "topic:" + select.value;
+    const group = select.selectedIndex === 0 ? "all" : "topic:" + select.value;
+    const key = mode.value === "all" ? group : mode.value + ":" + group;
     if (!Array.isArray(state[key]?.seen)) state[key] = {seen: [], last: ""};
     return state[key];
   }
@@ -118,7 +130,12 @@
   }
 
   function setProgress() {
-    const total = selectedTotal();
+    const total = mode.value === "all" ? selectedTotal() : queue().total;
+    if (total === undefined) {
+      progress.textContent = "記録に合う問題から出題します。";
+      return;
+    }
+    if (!total) { progress.textContent = ""; return; }
     const n = Math.min(queue().seen.length, total);
     progress.textContent = `この範囲：${n} / ${total} 問を出題済み` +
       (n === total ? "。次は新しい周回になります。" : "");
@@ -133,6 +150,76 @@
     draw.textContent = "問題を生成";
   }
 
+  function displayRecord() {
+    login.hidden = account;
+    find("practice-mode-wrap").hidden = !account;
+    recordSummary.hidden = !account;
+    if (account) {
+      recordSummary.textContent = recordData
+        ? `アカウントの記録：解けた ${recordData.solved} 問・要復習 ${recordData.review} 問`
+        : "演習結果はアカウントに保存されます。";
+    }
+  }
+
+  function signInAgain() {
+    account = false;
+    recordData = null;
+    mode.value = "all";
+    login.textContent = "再ログインして演習結果を保存";
+    displayRecord();
+  }
+
+  function rating(p) {
+    const group = element("div", undefined, "mk-rating");
+    const note = element("p", undefined, "mk-rating-status");
+    note.setAttribute("role", "status");
+    const buttons = [];
+    const labels = {solved:"解けた", review:"要復習", clear:"記録を取り消す"};
+    function update() {
+      const current = recordData?.records?.[p.id];
+      for (const [button, key] of buttons) {
+        if (key === "clear") button.hidden = !current;
+        else button.setAttribute("aria-pressed", String(current === key));
+      }
+    }
+    for (const key of Object.keys(labels)) {
+      const button = element("button", labels[key], "mk-button");
+      button.type = "button";
+      buttons.push([button, key]);
+      button.addEventListener("click", async () => {
+        for (const [pageButton] of buttons) pageButton.disabled = true;
+        draw.disabled = true;
+        select.disabled = mode.disabled = true;
+        try {
+          const body = new URLSearchParams({state:key});
+          recordData = await request(recordEndpoint + "/" + encodeURIComponent(p.id), {method:"POST", body});
+          for (const [queueKey, q] of Object.entries(state)) {
+            if (queueKey.startsWith("review:") || queueKey.startsWith("unseen:")) delete q.total;
+          }
+          update();
+          displayRecord();
+          setProgress();
+          note.textContent = key === "clear" ? "記録を取り消しました。" : "記録しました。";
+          if (key === "clear") buttons[0][0].focus();
+        } catch (error) {
+          if (error.status === 401) {
+            signInAgain();
+            group.hidden = true;
+            note.textContent = "ログインし直すと記録できます。";
+          } else {
+            note.textContent = "保存できませんでした。もう一度お試しください。";
+          }
+        } finally {
+          for (const [pageButton] of buttons) pageButton.disabled = false;
+          draw.disabled = select.disabled = mode.disabled = false;
+        }
+      });
+      group.append(button);
+    }
+    update();
+    return [group, note];
+  }
+
   function renderProblem(p) {
     resetDisplay();
     const panel = element("article", undefined, "mk-problem");
@@ -141,6 +228,7 @@
     const prompt = element("div", p.prompt, "mk-math");
     panel.prepend(heading);
     panel.append(prompt, solution(p.solution, "演習問題の解答を見る"));
+    if (account) panel.append(...rating(p));
     result.append(panel);
     result.hidden = false;
     renderMath(prompt);
@@ -149,12 +237,20 @@
 
   async function newProblem() {
     const q = queue();
-    draw.disabled = select.disabled = true;
+    draw.disabled = select.disabled = mode.disabled = true;
     practiceStatus.textContent = "問題を選んでいます…";
     practiceStatus.classList.remove("mk-error");
     try {
-      const params = new URLSearchParams({topic: select.value, seen: q.seen.join(","), previous: q.last});
+      const params = new URLSearchParams({topic: select.value, seen: q.seen.join(","), previous: q.last, mode: mode.value});
       const response = await request(endpoint + "/practice?" + params);
+      q.total = response.total;
+      if (!response.problem) {
+        resetDisplay();
+        setProgress();
+        practiceStatus.textContent = mode.value === "review" ? "この範囲に要復習の問題はありません。"
+          : "この範囲の問題はすべて記録済みです。";
+        return;
+      }
       if (response.restarted) q.seen = [];
       q.seen.push(response.problem.id);
       q.last = response.problem.id;
@@ -162,11 +258,13 @@
       renderProblem(response.problem);
       setProgress();
       practiceStatus.textContent = response.restarted ? "新しい周回を始めました。" : "問題を出題しました。";
-    } catch (_) {
-      practiceStatus.textContent = "問題を読み込めませんでした。もう一度お試しください。";
+    } catch (error) {
+      if (error.status === 401) signInAgain();
+      practiceStatus.textContent = error.status === 401 ? "ログインし直すとこのモードを使えます。"
+        : "問題を読み込めませんでした。もう一度お試しください。";
       practiceStatus.classList.add("mk-error");
     } finally {
-      draw.disabled = select.disabled = false;
+      draw.disabled = select.disabled = mode.disabled = false;
     }
   }
 
@@ -189,6 +287,15 @@
         o.value = topic.name;
         select.append(o);
       }
+      displayRecord();
+      if (account) {
+        const preferred = new URLSearchParams(location.search).get("mode");
+        if (preferred === "unseen" || preferred === "review") mode.value = preferred;
+        draw.disabled = mode.disabled = select.disabled = true;
+        try { recordData = await request(recordEndpoint); displayRecord(); }
+        catch (error) { if (error.status === 401) signInAgain(); }
+        finally { draw.disabled = mode.disabled = select.disabled = false; }
+      }
       setProgress();
       status.textContent = "";
     } catch (_) {
@@ -200,7 +307,7 @@
   }
 
   draw.addEventListener("click", newProblem);
-  select.addEventListener("change", () => { resetDisplay(); setProgress(); });
+  for (const filter of [select, mode]) filter.addEventListener("change", () => { resetDisplay(); setProgress(); });
   retry.addEventListener("click", load);
   load();
 })();

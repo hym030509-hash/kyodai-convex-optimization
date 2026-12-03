@@ -86,3 +86,9 @@
   .mk-controls .mk-button { width:100%; }
   .mk-hero,.mk-card,.mk-practice-panel { border-radius:12px; }
 }
+.mk-record-summary { margin-top:14px; color:var(--mk-copy); }
+.mk-record-summary a { color:var(--mk-blue); font-weight:650; }
+.mk-rating { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+.mk-rating .mk-button { background:#fff; color:var(--mk-blue); border-color:#aac2e6; }
+.mk-rating .mk-button[aria-pressed="true"], .mk-rating .mk-button:hover:not(:disabled) { background:#dceaff; color:#143674; }
+.mk-rating-status { margin:8px 0 0; color:var(--mk-copy); font-size:.93rem; }

@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>京大最適化学習サイト</title>
 
   <link rel="stylesheet" href="/static/style.css">
@@ -132,7 +133,10 @@
         grid-template-columns: 1fr;
       }
     }
-  </style>
+    .module-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .module-feature-grid a { color:#1d4ed8; text-underline-offset:3px; }
+  @media (max-width: 650px) { .module-feature-grid { grid-template-columns: 1fr; } }
+</style>
 </head>
 
 <body>
@@ -182,7 +186,23 @@
 
       <div class="feature-card">
         <h3>学習管理</h3>
-        <p>錯題本、解答済み問題、年度別進捗、知識点分析を通じて、自分の弱点を確認できます。</p>
+        <p>錯題本、解答済み問題、年度別進捗を確認し、必要な問題から復習できます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <h2>分野別の演習に取り組む</h2>
+    <div class="feature-grid module-feature-grid">
+      <div class="feature-card">
+        <h3><a href="/ode">常微分方程</a></h3>
+        <p>解法を例題で確認して、分野を選びながら演習できます。</p>
+        <p><a href="/ode?mode=unseen#practice">演習を始める</a></p>
+      </div>
+      <div class="feature-card">
+        <h3><a href="/complex-functions">複素関数</a></h3>
+        <p>正則性・積分・留数などを学び、要復習の問題を記録できます。</p>
+        <p><a href="/complex-functions?mode=unseen#practice">演習を始める</a></p>
       </div>
     </div>
   </section>
