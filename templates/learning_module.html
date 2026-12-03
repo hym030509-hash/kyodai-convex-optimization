@@ -16,7 +16,8 @@
     };
   </script>
   <script async id="mathjax" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-  <script defer src="/static/learning.js?v=2"></script>
+  <script defer src="/static/learning.js?v=3"></script>
+  <link rel="stylesheet" href="/static/study-ui.css?v=1">
 </head>
 <body class="module-page" data-module="{{MODULE}}" data-account="{{ACCOUNT}}">
   <a class="mk-skip" href="#main">本文へ移動</a>
@@ -37,7 +38,7 @@
       <p id="module-subtitle" class="mk-lede">知識点を確認し、例題とランダム演習で理解を深めましょう。</p>
       <nav class="mk-page-links" aria-label="この教材の中を移動">
         <a href="#lessons">知識点・例題</a>
-        <a href="#practice">ランダム演習</a>
+        <a class="mk-practice-link" href="#practice">ランダム演習 <span aria-hidden="true">→</span></a>
         <a href="#references">参考文献</a>
       </nav>
     </section>

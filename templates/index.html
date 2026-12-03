@@ -320,6 +320,7 @@
       .archive-page .site-nav a { font-size: 13px; padding-left: 6px; padding-right: 6px; }
     }
   </style>
+  <link rel="stylesheet" href="/static/study-ui.css?v=1">
 </head>
 
 <body class="archive-page">
@@ -707,9 +708,12 @@ function renderArchive() {
   jump.setAttribute("aria-label", "小問へ移動");
   jump.append(makeElement("strong", "小問へ移動", "question-jump-title"));
   for (const p of questions) jump.append(makeLink("#" + encodeURIComponent(p.id), p.id));
-  root.append(jump);
+
   const tools = makeElement("div", "", "archive-practice-tools");
+  tools.setAttribute("role", "group");
+  tools.setAttribute("aria-label", "解答の表示と印刷");
   const visibility = makeElement("button", "解答をまとめて隠す");
+  visibility.className = "visibility-button";
   const printButton = makeElement("button", "表示内容を印刷");
   visibility.type = printButton.type = "button";
   const items = [];
@@ -724,7 +728,9 @@ function renderArchive() {
   });
   printButton.addEventListener("click", () => window.print());
   tools.append(visibility, printButton);
-  root.append(tools);
+  const toolsPanel = makeElement("div", "", "year-tools-panel");
+  toolsPanel.append(jump, tools);
+  root.append(toolsPanel);
 
   let previousCommon;
   for (const p of questions) {
@@ -746,7 +752,7 @@ function renderArchive() {
     article.append(makeElement("h2", p.id),
       makeElement("h3", "問題"), makeElement("div", p.problem_text, "year-math"),
       solution,
-      makeLink("/problem/" + encodeURIComponent(p.id), "個別ページ（解答済み・錯題本）", "detail-link"));
+      makeLink("/problem/" + encodeURIComponent(p.id), "個別ページで学習を記録", "detail-link"));
     root.append(article);
   }
   mountMath(root);

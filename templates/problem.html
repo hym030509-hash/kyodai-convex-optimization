@@ -148,14 +148,13 @@
       margin-top: 24px;
     }
   </style>
+  <link rel="stylesheet" href="/static/study-ui.css?v=1">
 </head>
 
-<body>
+<body class="detail-page">
 
-<nav class="top-navbar">
-  <div class="nav-logo">
-    京大最適化学習サイト
-  </div>
+<nav class="top-navbar" aria-label="メインナビゲーション">
+  <a class="nav-logo" href="/">京大最適化学習サイト</a>
 
   <div class="nav-links">
     <a href="/">ホーム</a>
@@ -165,13 +164,13 @@
     <a href="/logout">ログアウト</a>
   </div>
 </nav>
-  <div class="container">
+  <main class="container">
     <div class="topbar">
       <a href="/problems-page" id="back-to-year">過去問一覧へ戻る</a>
 
     </div>
     <div id="content">読み込み中...</div>
-  </div>
+  </main>
 
 <script>
 const path = window.location.pathname;
@@ -181,7 +180,7 @@ const messages = {
     notFound: "問題が見つかりません",
     error: "読み込みに失敗しました",
     year: "年度",
-    type: "題型",
+    type: "問題形式",
     difficulty: "難易度",
     commonText: "共通文",
     problem: "問題",
@@ -278,13 +277,15 @@ function renderProblem() {
   content.innerHTML = `
     <h1>${escapeHtml(problem.id)}</h1>
 
-    <button id="add-mistake-btn" data-saved="false" onclick="markAsMistake()">
-      錯題本に追加
-    </button>
+    <div class="problem-actions">
+      <button id="add-mistake-btn" aria-pressed="false" data-saved="false" onclick="markAsMistake()">
+        間違いノートに追加
+      </button>
+      <button id="solved-btn" onclick="markSolved()">
+        解いた
+      </button>
 
-    <button id="solved-btn" onclick="markSolved()">
-      解いた
-    </button>
+    </div>
 
     <p class="meta"><b>${t("year")}:</b> ${escapeHtml(problem.year)}</p>
     <p class="meta"><b>${t("type")}:</b> ${escapeHtml(label(problem.type))}</p>
@@ -329,7 +330,7 @@ function markAsMistake() {
   }
 
   if (btn.dataset.saved === "true") {
-    const ok = confirm("錯題本から削除しますか？");
+    const ok = confirm("間違いノートから削除しますか？");
 
     if (!ok) {
       return;
@@ -341,9 +342,9 @@ function markAsMistake() {
       .then(response => response.json())
       .then(data => {
         if (data.success) {
-          btn.textContent = "錯題本に追加";
-          btn.style.background = "#2563eb";
+          btn.textContent = "間違いノートに追加";
           btn.dataset.saved = "false";
+          btn.setAttribute("aria-pressed", "false");
         } else {
           alert("削除に失敗しました");
         }
@@ -356,9 +357,9 @@ function markAsMistake() {
       .then(response => response.json())
       .then(data => {
         if (data.success) {
-          btn.textContent = "✓ 錯題に追加済み";
-          btn.style.background = "#16a34a";
+          btn.textContent = "✓ 間違いノートに保存済み";
           btn.dataset.saved = "true";
+          btn.setAttribute("aria-pressed", "true");
         } else {
           alert("ログインしてください");
         }
@@ -377,13 +378,13 @@ function checkMistakeStatus() {
     .then(response => response.json())
     .then(data => {
       if (data.saved) {
-        btn.textContent = "✓ 錯題に追加済み";
-        btn.style.background = "#16a34a";
+        btn.textContent = "✓ 間違いノートに保存済み";
         btn.dataset.saved = "true";
+        btn.setAttribute("aria-pressed", "true");
       } else {
-        btn.textContent = "錯題本に追加";
-        btn.style.background = "#2563eb";
+        btn.textContent = "間違いノートに追加";
         btn.dataset.saved = "false";
+        btn.setAttribute("aria-pressed", "false");
       }
     }).catch(() => {});
 }
@@ -402,8 +403,6 @@ function markSolved() {
     .then(data => {
       if (data.success) {
         btn.textContent = "✓ 解答済み";
-        btn.style.background = "#9333ea";
-        btn.style.color = "white";
         btn.disabled = true;
       } else {
         alert("ログインしてください");
@@ -423,8 +422,6 @@ function checkSolvedStatus() {
     .then(data => {
       if (data.solved) {
         btn.textContent = "✓ 解答済み";
-        btn.style.background = "#9333ea";
-        btn.style.color = "white";
         btn.disabled = true;
       }
     }).catch(() => {});

@@ -137,36 +137,56 @@
   .module-feature-grid a { color:#1d4ed8; text-underline-offset:3px; }
   @media (max-width: 650px) { .module-feature-grid { grid-template-columns: 1fr; } }
 </style>
+  <link rel="stylesheet" href="/static/study-ui.css?v=1">
 </head>
 
-<body>
+<body class="home-page">
 
 <header class="site-header">
-  <div class="site-logo">京大最適化学習サイト</div>
+  <a class="site-logo" href="/">京大最適化学習サイト</a>
 
-  <div class="site-nav">
-    <a href="/">ホーム</a>
+  <nav class="site-nav" aria-label="メインナビゲーション">
+    <a href="/" aria-current="page">ホーム</a>
     <a href="/problems-page">過去問一覧</a>
     <a href="/knowledge">基礎知識</a>
     <a href="/mypage">マイページ</a>
     {{AUTH_NAV}}
-  </div>
+  </nav>
 </header>
 
-<div class="home-container">
+<main class="home-container" id="home-main">
 
   <section class="home-hero">
+    <p class="study-kicker">京都大学大学院入試 · 数理工学</p>
     <h1>過去問だけでなく、最適化を基礎から学ぶ。</h1>
 
     <p>
       本サイトは、京都大学大学院数理工学系の入試問題、とくに凸最適化を中心に、
-      基礎知識・過去問演習・錯題復習・学習進捗を結びつける学習支援サイトです。
+      基礎知識・過去問演習・間違えた問題の復習・学習進捗を結びつける学習支援サイトです。
     </p>
 
     <div class="home-actions">
-      <a class="home-button" href="/problems-page">過去問</a>
+      <a class="home-button" href="/problems-page">過去問一覧へ <span aria-hidden="true">→</span></a>
       <a class="home-button secondary" href="/knowledge">基礎知識</a>
       <a class="home-button secondary" href="/mypage">学習状況</a>
+    </div>
+  </section>
+
+  <section class="home-section home-modules">
+    <h2>分野別の演習に取り組む</h2>
+    <div class="feature-grid module-feature-grid">
+      <div class="feature-card">
+        <span class="course-mark" aria-hidden="true">01</span>
+        <h3><a href="/ode">常微分方程</a></h3>
+        <p>解法を例題で確認して、分野を選びながら演習できます。</p>
+        <p><a href="/ode?mode=unseen#practice" class="course-action">演習を始める <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="feature-card">
+        <span class="course-mark" aria-hidden="true">02</span>
+        <h3><a href="/complex-functions">複素関数</a></h3>
+        <p>正則性・積分・留数などを学び、要復習の問題を記録できます。</p>
+        <p><a href="/complex-functions?mode=unseen#practice" class="course-action">演習を始める <span aria-hidden="true">→</span></a></p>
+      </div>
     </div>
   </section>
 
@@ -176,7 +196,7 @@
     <div class="feature-grid">
       <div class="feature-card">
         <h3>過去問演習</h3>
-        <p>年度・題型・知識点ごとに過去問を整理し、検索・復習できるようにしています。</p>
+        <p>年度・問題形式・学習項目ごとに過去問を整理し、検索・復習できるようにしています。</p>
       </div>
 
       <div class="feature-card">
@@ -186,23 +206,7 @@
 
       <div class="feature-card">
         <h3>学習管理</h3>
-        <p>錯題本、解答済み問題、年度別進捗を確認し、必要な問題から復習できます。</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="home-section">
-    <h2>分野別の演習に取り組む</h2>
-    <div class="feature-grid module-feature-grid">
-      <div class="feature-card">
-        <h3><a href="/ode">常微分方程</a></h3>
-        <p>解法を例題で確認して、分野を選びながら演習できます。</p>
-        <p><a href="/ode?mode=unseen#practice">演習を始める</a></p>
-      </div>
-      <div class="feature-card">
-        <h3><a href="/complex-functions">複素関数</a></h3>
-        <p>正則性・積分・留数などを学び、要復習の問題を記録できます。</p>
-        <p><a href="/complex-functions?mode=unseen#practice">演習を始める</a></p>
+        <p>間違いノート、解答済み問題、年度別進捗を確認し、必要な問題から復習できます。</p>
       </div>
     </div>
   </section>
@@ -270,7 +274,7 @@
 
     <p>
       本サイトは、単に過去問と解答を掲載するだけのサイトではありません。
-      基礎知識の整理、知識点ごとの分類、過去問との対応付け、錯題本による復習支援、
+      基礎知識の整理、学習項目ごとの分類、過去問との対応付け、間違いノートによる復習支援、
       学習進捗の可視化を通じて、「理解」と「演習」を結び付ける学習環境を目指しています。
     </p>
 
@@ -303,7 +307,7 @@
     </div>
   </section>
 
-</div>
+</main>
 
 </body>
 </html>

@@ -153,7 +153,6 @@
   function displayRecord() {
     login.hidden = account;
     find("practice-mode-wrap").hidden = !account;
-    recordSummary.hidden = !account;
     if (account) {
       recordSummary.textContent = recordData
         ? `アカウントの記録：解けた ${recordData.solved} 問・要復習 ${recordData.review} 問`

@@ -49,10 +49,11 @@
             .study-dashboard .study-button { min-height: 44px; }
         }
     </style>
+  <link rel="stylesheet" href="/static/study-ui.css?v=1">
 </head>
-<body>
+<body class="dashboard-page">
 <nav class="top-navbar" aria-label="メインナビゲーション">
-    <div class="nav-logo">京大最適化学習サイト</div>
+    <a class="nav-logo" href="/">京大最適化学習サイト</a>
     <div class="nav-links">
         <a href="/">ホーム</a>
         <a href="/problems-page">過去問一覧</a>
@@ -64,10 +65,12 @@
 
 <main class="mypage-container study-dashboard">
     <header class="mypage-hero">
+        <p class="study-kicker">学習ダッシュボード</p>
         <h1>マイページ</h1>
         <p>過去問の進み具合を確認し、保存した問題を復習できます。</p>
         <nav aria-label="マイページ内の移動" class="quick-links">
             <a href="/problems-page">過去問一覧へ</a>
+            <a href="#module-progress-title">分野別演習</a>
             <a href="#mistakes-heading">間違いノート</a>
             <a href="#solved-heading">解答履歴</a>
         </nav>
@@ -215,7 +218,7 @@ function render(data) {
     for (const module of data.learning || []) {
         const url = {ode:"/ode", complex:"/complex-functions"}[module.module];
         if (!url) continue;
-        const card = node("div", undefined, "year-progress-card");
+        const card = node("div", undefined, "year-progress-card module-progress-card");
         const heading = node("strong", module.title);
         const stats = node("p", `解けた ${count(module.solved)} / ${count(module.total)} 問 ・ 要復習 ${count(module.review)} 問`, "entry-meta");
         card.append(heading, stats);
