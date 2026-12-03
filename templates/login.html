@@ -1,141 +1,47 @@
 <!DOCTYPE html>
-
 <html lang="ja">
-
 <head>
-
   <meta charset="UTF-8">
-
-  <title>ログイン</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ログイン | 京大最適化学習サイト</title>
+  <link rel="stylesheet" href="/static/style.css">
   <style>
-
-    body {
-
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-
-      background: #f4f6f8;
-
-      margin: 0;
-
-      padding: 40px;
-
-      color: #1f2933;
-
-    }
-
-    .auth-card {
-
-      max-width: 420px;
-
-      margin: 100px auto;
-
-      background: white;
-
-      padding: 36px;
-
-      border-radius: 14px;
-
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-
-    }
-
-    h1 {
-
-      margin-top: 0;
-
-      font-size: 32px;
-
-    }
-
-    input {
-
-      width: 100%;
-
-      box-sizing: border-box;
-
-      padding: 12px 14px;
-
-      margin: 10px 0;
-
-      border: 1px solid #cbd5e1;
-
-      border-radius: 8px;
-
-      font-size: 16px;
-
-    }
-
-    button {
-
-      width: 100%;
-
-      margin-top: 14px;
-
-      padding: 12px;
-
-      background: #2563eb;
-
-      color: white;
-
-      border: none;
-
-      border-radius: 8px;
-
-      font-size: 16px;
-
-      font-weight: 700;
-
-      cursor: pointer;
-
-    }
-
-    .link {
-
-      margin-top: 18px;
-
-      text-align: center;
-
-    }
-
-    a {
-
-      color: #2563eb;
-
-      font-weight: 700;
-
-      text-decoration: none;
-
-    }
-
+    main { width: min(440px, calc(100% - 32px)); margin: clamp(24px, 8vh, 84px) auto; }
+    .auth-card { background: white; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: clamp(20px, 5vw, 32px); box-shadow: 0 12px 30px rgba(30, 64, 175, 0.08); }
+    h1 { margin: 0; font-size: 1.8rem; }
+    .intro { line-height: 1.7; color: #475569; }
+    label { display: block; font-weight: 650; margin: 16px 0 6px; }
+    input, form button { width: 100%; box-sizing: border-box; border-radius: 8px; padding: 11px 12px; font: inherit; }
+    input { border: 1px solid #94a3b8; }
+    form button { margin-top: 20px; color: white; background: #1d4ed8; font-weight: 700; border: none; cursor: pointer; }
+    a { color: #1d4ed8; }
+    :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+    .form-error { color: #991b1b; background: #fef2f2; border-radius: 8px; padding: 10px 12px; }
+    .back { display: block; margin: 16px 0; text-align: center; }
   </style>
-
 </head>
-
 <body>
-
-  <div class="auth-card">
-
-    <h1>ログイン</h1>
-
-    <form method="post" action="/login">
-
-      <input name="username" placeholder="ユーザー名" required>
-
-      <input name="password" type="password" placeholder="パスワード" required>
-
-      <button type="submit">ログイン</button>
-
-    </form>
-
-    <div class="link">
-
-      アカウントをお持ちでない方は <a href="/register">新規登録</a>
-
-    </div>
-
-  </div>
-
+  <main>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <h1 id="auth-title">ログイン</h1>
+      <p class="intro">過去問と学習記録を見るにはログインしてください。</p>
+      {{FORM_ERROR}}
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="{{NEXT_VALUE}}">
+        <label for="username">ユーザー名</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">パスワード</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">ログイン</button>
+      </form>
+      <p><a id="other-auth" href="/register">新規登録</a></p>
+    </section>
+    <a class="back" href="/">ホームへ戻る</a>
+  </main>
+  <script>
+    const next = document.querySelector('[name="next"]').value;
+    document.getElementById("other-auth").search = new URLSearchParams({next});
+  </script>
 </body>
-
 </html>

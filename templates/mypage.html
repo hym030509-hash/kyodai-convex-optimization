@@ -2,279 +2,312 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>My Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>マイページ | 京大最適化学習サイト</title>
     <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .study-dashboard { --accent: #1d4ed8; --muted: #475569; --border: #dbe3ee; }
+        .study-dashboard .mypage-hero { padding: clamp(22px, 5vw, 38px); }
+        .study-dashboard .mypage-hero h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.15rem); }
+        .study-dashboard .mypage-hero p { margin: 8px 0 18px; color: var(--muted); }
+        .study-dashboard .quick-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+        .study-dashboard .quick-links a, .study-dashboard a { color: var(--accent); font-weight: 650; }
+        .study-dashboard .mypage-section { padding: clamp(16px, 4vw, 26px); }
+        .study-dashboard .mypage-section h2 { margin: 0 0 8px; font-size: 1.3rem; }
+        .study-dashboard .section-intro, .study-dashboard .entry-meta { color: var(--muted); }
+        .study-dashboard .section-intro { margin: 0 0 16px; }
+        .study-dashboard .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; }
+        .study-dashboard .stat-card { padding: 14px 10px; background: #f8fafc; box-shadow: none; border: 1px solid var(--border); border-radius: 12px; }
+        .study-dashboard .stat-card dt { color: var(--muted); font-weight: 650; }
+        .study-dashboard .stat-card dd { margin: 4px 0 0; color: var(--accent); font-size: 1.7rem; font-weight: 750; }
+        .study-dashboard progress { width: 100%; height: 0.85rem; appearance: none; border: 0; border-radius: 999px; background: #e2e8f0; color: #2563eb; }
+        .study-dashboard progress::-webkit-progress-bar { background: #e2e8f0; border-radius: 999px; }
+        .study-dashboard progress::-webkit-progress-value { background: #2563eb; border-radius: 999px; }
+        .study-dashboard progress::-moz-progress-bar { background: #2563eb; border-radius: 999px; }
+        .study-dashboard .progress-description { color: var(--muted); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+        .study-dashboard .year-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+        .study-dashboard .year-progress-card { margin: 0; padding: 14px; }
+        .study-dashboard .year-progress-card a { display: inline-block; margin-bottom: 8px; }
+        .study-dashboard .study-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; }
+        .study-dashboard .study-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 11px 14px; }
+        .study-dashboard .study-list li + li { border-top: 1px solid var(--border); }
+        .study-dashboard .entry-meta { display: block; margin-top: 4px; font-size: 0.86rem; }
+        .study-dashboard .study-button { font: inherit; font-size: 0.9rem; font-weight: 650; color: var(--accent); background: #eff6ff; border: 1px solid #bfdbfe; padding: 7px 12px; border-radius: 8px; cursor: pointer; min-height: 36px; }
+        .study-dashboard .study-button:hover:not(:disabled) { background: #dbeafe; }
+        .study-dashboard .study-button:disabled { cursor: wait; opacity: .65; }
+        .study-dashboard .notice { margin: 0 0 16px; color: var(--muted); }
+        .study-dashboard .notice:empty { display: none; }
+        .study-dashboard .notice-error { color: #991b1b; }
+        .study-dashboard #retry { margin-bottom: 16px; }
+        .study-dashboard [hidden] { display: none; }
+        .study-dashboard :focus-visible, .top-navbar a:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 3px; }
+        .top-navbar [aria-current="page"] { color: #1d4ed8; }
+        @media (max-width: 760px) {
+            .study-dashboard.mypage-container { margin: 22px auto; padding: 0 14px; }
+            .top-navbar .nav-logo { font-size: 20px; }
+            .top-navbar .nav-links a { font-size: 14px; }
+            .study-dashboard .study-button { min-height: 44px; }
+        }
+    </style>
 </head>
-
 <body>
-
-<nav class="top-navbar">
-
-    <div class="nav-logo">
-
-        京大最適化学習サイト
-
-    </div>
-
+<nav class="top-navbar" aria-label="メインナビゲーション">
+    <div class="nav-logo">京大最適化学習サイト</div>
     <div class="nav-links">
-
         <a href="/">ホーム</a>
-
-        <a href="/problems-page">
-
-            過去問一覧
-
-        </a>
-
-        <a href="/knowledge">
-
-            基礎知識
-
-        </a>
-
-        <a href="/mypage">
-
-            マイページ
-
-        </a>
-
-        <a href="/logout">
-
-            ログアウト
-
-        </a>
-
+        <a href="/problems-page">過去問一覧</a>
+        <a href="/knowledge">基礎知識</a>
+        <a href="/mypage" aria-current="page">マイページ</a>
+        <a href="/logout">ログアウト</a>
     </div>
-
 </nav>
 
-<div class="mypage-container">
+<main class="mypage-container study-dashboard">
+    <header class="mypage-hero">
+        <h1>マイページ</h1>
+        <p>過去問の進み具合を確認し、保存した問題を復習できます。</p>
+        <nav aria-label="マイページ内の移動" class="quick-links">
+            <a href="/problems-page">過去問一覧へ</a>
+            <a href="#mistakes-heading">間違いノート</a>
+            <a href="#solved-heading">解答履歴</a>
+        </nav>
+    </header>
 
-    <section class="mypage-hero">
-        <h1>My Page</h1>
-        <p>京大過去問の学習状況を確認できます。</p>
-    </section>
+    <p id="status" class="notice" role="status">学習状況を読み込み中…</p>
+    <p id="error" class="notice notice-error" role="alert"></p>
+    <button id="retry" class="study-button" type="button" hidden>再読み込み</button>
+    <noscript><p>学習状況の表示には JavaScript を有効にしてください。</p></noscript>
 
-    <section class="stats-grid">
-        <div class="stat-card">
-            <h2 id="solved-count">0</h2>
-            <p>解いた問題</p>
-        </div>
-
-        <div class="stat-card">
-            <h2 id="mistake-count">0</h2>
-            <p>錯誤問題</p>
-        </div>
-
-        <div class="stat-card">
-            <h2 id="reviewed-count">0</h2>
-            <p>復習済み</p>
-        </div>
-    </section>
-
-<section class="mypage-section">
-    <h2>錯題本</h2>
-    <p>間違えた問題を保存し、後から復習できます。</p>
-
-    <div id="mistake-list" class="empty-box">
-        <p>読み込み中...</p>
+    <div id="dashboard" hidden>
+        <section class="mypage-section" aria-labelledby="overall-heading">
+            <h2 id="overall-heading">総合進捗</h2>
+            <div id="total-progress"></div>
+            <dl class="stats-grid">
+                <div class="stat-card"><dt>解答済み</dt><dd id="solved-count"></dd></div>
+                <div class="stat-card"><dt>間違いノートに保存中</dt><dd id="mistake-count"></dd></div>
+            </dl>
+        </section>
+        <section class="mypage-section" aria-labelledby="years-heading">
+            <h2 id="years-heading">年度別進捗</h2>
+            <div id="year-progress-list" class="year-grid"></div>
+        </section>
+        <section class="mypage-section" aria-labelledby="mistakes-heading">
+            <h2 id="mistakes-heading" tabindex="-1">間違いノート</h2>
+            <p class="section-intro">保存した問題を開いて復習できます。</p>
+            <div id="mistake-list"></div>
+        </section>
+        <section class="mypage-section" aria-labelledby="solved-heading">
+            <h2 id="solved-heading">解答履歴</h2>
+            <p class="section-intro">解答済みにした問題をすべて表示します。</p>
+            <div id="solved-list"></div>
+        </section>
     </div>
-</section>
-
-<section class="mypage-section">
-    <h2>総合進捗</h2>
-
-    <div class="progress-bar">
-        <div id="total-progress-fill" class="progress-fill"></div>
-    </div>
-
-    <p id="total-progress-text">読み込み中...</p>
-</section>
-
-<section class="mypage-section">
-    <h2 style="color:rgb(10, 10, 10);">年度別進捗</h2>
-
-    <div id="year-progress-list">
-        <p>読み込み中...</p>
-    </div>
-</section>
-
-<section class="mypage-section">
-
-    <h2>最近解いた問題</h2>
-
-    <div id="recent-solved-list" class="empty-box">
-
-        <p>読み込み中...</p>
-
-    </div>
-
-</section>
-
-<section class="mypage-section">
-
-    <h2>錯題の知識点分析</h2>
-
-    <div id="mistake-topic-list">
-
-        <p>読み込み中...</p>
-
-    </div>
-
-</section>
-
-<section class="mypage-section">
-    <h2>学習メニュー</h2>
-
-    <div class="menu-grid">
-        <a href="/problems-page" class="menu-card">
-            <h3>問題一覧へ</h3>
-            <p>年度・分野ごとに過去問を確認する</p>
-        </a>
-
-        <a href="#mistake-list" class="menu-card">
-            <h3>錯題本を見る</h3>
-            <p>間違えた問題を復習する</p>
-        </a>
-    </div>
-</section>
-
-</div>
-
+</main>
 <script>
-fetch("/my-mistakes")
-  .then(response => response.json())
-  .then(data => {
-    const box = document.getElementById("mistake-list");
-    const mistakeCount = document.getElementById("mistake-count");
+"use strict";
 
-    mistakeCount.textContent = data.length;
+const byId = id => document.getElementById(id);
+const dashboard = byId("dashboard");
+const statusLine = byId("status");
+const errorLine = byId("error");
+const retry = byId("retry");
+const numberFormat = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 1 });
+const numberText = value => numberFormat.format(value);
+const dateFormat = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
+let state = null;
+let busy = false;
 
-    if (data.length === 0) {
-      box.innerHTML = "<p>まだ錯題は登録されていません。</p>";
-      return;
-    }
-
-    box.classList.remove("empty-box");
-
-    box.innerHTML = data.map(item => `
-      <div class="mistake-card" id="mistake-${item.problem_id}">
-        <a href="/problem/${item.problem_id}">
-          ${item.problem_id}
-        </a>
-
-        <p>追加日時：${item.created_at}</p>
-
-        <button onclick="removeMistake('${item.problem_id}')">
-          復習した
-        </button>
-      </div>
-    `).join("");
-  })
-  .catch(error => {
-    const box = document.getElementById("mistake-list");
-    box.innerHTML = "<p>錯題本の読み込みに失敗しました。</p>";
-    console.error(error);
-  });
-
-
-fetch("/mypage-stats")
-  .then(response => response.json())
-  .then(data => {
-    document.getElementById("solved-count").textContent = data.solved;
-    document.getElementById("mistake-count").textContent = data.mistakes;
-    document.getElementById("reviewed-count").textContent = data.reviewed;
-  });
-
-
-fetch("/year-progress")
-  .then(response => response.json())
-  .then(data => {
-    const totalFill = document.getElementById("total-progress-fill");
-    const totalText = document.getElementById("total-progress-text");
-    const yearBox = document.getElementById("year-progress-list");
-
-    if (totalFill && totalText) {
-      totalFill.style.width = data.total.rate + "%";
-      totalText.textContent =
-        `${data.total.solved} / ${data.total.problems} 問 (${data.total.rate}%)`;
-    }
-
-    yearBox.innerHTML = data.years.map(item => `
-      <div class="year-progress-card">
-        <div class="year-progress-header">
-          <strong>${item.year}</strong>
-          <span>${item.solved} / ${item.total} 問 (${item.rate}%)</span>
-        </div>
-
-        <div class="progress-bar">
-          <div class="progress-fill" style="width: ${item.rate}%"></div>
-        </div>
-      </div>
-    `).join("");
-  });
-
-
-fetch("/recent-solved")
-  .then(response => response.json())
-  .then(data => {
-    const box = document.getElementById("recent-solved-list");
-
-    if (data.length === 0) {
-      box.innerHTML = "<p>まだ解いた問題はありません。</p>";
-      return;
-    }
-
-    box.classList.remove("empty-box");
-
-    box.innerHTML = data.map(item => `
-      <div class="mistake-card">
-        <a href="/problem/${item.problem_id}">
-          ${item.problem_id}
-        </a>
-        <p>解答日時：${item.created_at}</p>
-      </div>
-    `).join("");
-  });
-
-
-fetch("/mistake-topic-stats")
-  .then(response => response.json())
-  .then(data => {
-    const box = document.getElementById("mistake-topic-list");
-
-    if (data.length === 0) {
-      box.innerHTML = "<p>まだ分析できる錯題がありません。</p>";
-      return;
-    }
-
-    box.innerHTML = data.map(item => `
-      <div class="year-progress-card">
-        <div class="year-progress-header">
-          <strong>${item.topic}</strong>
-          <span>${item.count} 問</span>
-        </div>
-      </div>
-    `).join("");
-  });
-
-
-function removeMistake(problemId) {
-  fetch(`/remove-mistake/${problemId}`, {
-    method: "POST"
-  })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        const card = document.getElementById(`mistake-${problemId}`);
-
-        if (card) {
-          card.remove();
-        }
-      }
-    });
+function node(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
 }
-</script>
 
+function count(value) {
+    return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+
+function percent(value) {
+    return typeof value === "number" && Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+}
+
+function dateDisplay(value) {
+    if (typeof value !== "string") return null;
+    let iso = value.trim().replace(" ", "T");
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(iso)) return null;
+    if (!/(?:Z|[+-]\d{2}:?\d{2})$/i.test(iso)) iso += "Z";
+    const date = new Date(iso);
+    if (!Number.isFinite(date.getTime())) return null;
+    const time = node("time", dateFormat.format(date));
+    time.dateTime = date.toISOString();
+    time.title = "日本時間";
+    return time;
+}
+
+function appendProgress(container, label, solved, total, rate) {
+    const progress = node("progress");
+    progress.max = 100;
+    progress.value = percent(rate);
+    progress.setAttribute("aria-label", label);
+    const description = node(
+        "p", `${numberText(count(solved))} / ${numberText(count(total))} 問（${numberText(progress.value)}%）`,
+        "progress-description"
+    );
+    container.append(progress, description);
+}
+
+function renderEntries(container, entries, isMistake) {
+    container.replaceChildren();
+    if (entries.length === 0) {
+        container.append(node("p", isMistake ? "保存した問題はありません。" : "解答済みの問題はまだありません。", "empty-box"));
+        return;
+    }
+    const list = node("ul", undefined, "study-list");
+    entries.forEach((entry, index) => {
+        const id = String(entry.problem_id);
+        const row = node("li");
+        const body = node("div");
+        const link = node("a", id);
+        link.href = "/problem/" + encodeURIComponent(id);
+        const detail = node("span", undefined, "entry-meta");
+        const time = dateDisplay(entry.created_at);
+        if (entry.year !== null && entry.year !== undefined && entry.year !== "") detail.append(`${entry.year}年度`);
+        if (time) {
+            if (detail.textContent) detail.append(" ・ ");
+            detail.append(isMistake ? "保存：" : "解答：", time, "（日本時間）");
+        }
+        if (!detail.textContent) detail.textContent = isMistake ? "保存日時なし" : "解答日時なし";
+        body.append(link, detail);
+        row.append(body);
+        if (isMistake) {
+            const button = node("button", "一覧から外す", "study-button remove-mistake");
+            button.type = "button";
+            button.disabled = busy;
+            button.setAttribute("aria-label", id + " を間違いノートから外す");
+            button.addEventListener("click", () => removeMistake(id, index, button));
+            row.append(button);
+        }
+        list.append(row);
+    });
+    container.append(list);
+}
+
+function render(data) {
+    state = data;
+    const { total, years, mistakes, solved } = data;
+    const progress = byId("total-progress");
+    progress.replaceChildren();
+    appendProgress(progress, "総合進捗", total.solved, total.problems, total.rate);
+    byId("solved-count").textContent = numberText(count(total.solved)) + " 問";
+    byId("mistake-count").textContent = numberText(count(total.mistakes)) + " 問";
+    const yearList = byId("year-progress-list");
+    yearList.replaceChildren();
+    if (!years.length) yearList.append(node("p", "年度別の問題はまだありません。", "empty-box"));
+    for (const entry of years) {
+        const year = String(entry.year);
+        const card = node("div", undefined, "year-progress-card");
+        const link = node("a", year + "年度の問題一覧");
+        link.href = "/problems-page?year=" + encodeURIComponent(year);
+        card.append(link);
+        appendProgress(card, year + "年度の進捗", entry.solved, entry.total, entry.rate);
+        yearList.append(card);
+    }
+    renderEntries(byId("mistake-list"), mistakes, true);
+    renderEntries(byId("solved-list"), solved, false);
+    dashboard.hidden = false;
+}
+
+async function request(path, options) {
+    const response = await fetch(path, { cache: "no-store", ...options });
+    if (response.status === 401) {
+        location.assign("/login?next=%2Fmypage");
+        return null;
+    }
+    if (!response.ok) throw new Error("Request failed: " + response.status);
+    return response.json();
+}
+
+async function refresh() {
+    const data = await request("/study-dashboard");
+    if (data === null) return false;
+    if (!data.total || !Array.isArray(data.years) || !Array.isArray(data.mistakes) || !Array.isArray(data.solved)) {
+        throw new Error("Invalid study dashboard response");
+    }
+    render(data);
+    return true;
+}
+
+async function load() {
+    retry.hidden = true;
+    errorLine.textContent = "";
+    statusLine.textContent = "学習状況を読み込み中…";
+    try {
+        if (await refresh()) statusLine.textContent = "";
+    } catch {
+        statusLine.textContent = "";
+        errorLine.textContent = "学習状況を読み込めませんでした。もう一度お試しください。";
+        retry.hidden = false;
+    }
+}
+
+function setRemoveButtonsDisabled(disabled) {
+    byId("mistake-list").querySelectorAll(".remove-mistake").forEach(button => { button.disabled = disabled; });
+}
+
+async function removeMistake(id, index, originalButton) {
+    if (busy) return;
+    busy = true;
+    setRemoveButtonsDisabled(true);
+    errorLine.textContent = "";
+    statusLine.textContent = "間違いノートを更新中…";
+    let removed = false;
+    let redirecting = false;
+    try {
+        const result = await request("/remove-mistake/" + encodeURIComponent(id), { method: "POST" });
+        if (result === null) {
+            redirecting = true;
+            return;
+        }
+        if (result.success !== true) throw new Error("Removal failed");
+        removed = true;
+        render({
+            ...state,
+            total: { ...state.total, mistakes: Math.max(0, count(state.total.mistakes) - 1) },
+            mistakes: state.mistakes.filter(entry => String(entry.problem_id) !== id)
+        });
+        if (!(await refresh())) {
+            redirecting = true;
+            return;
+        }
+        statusLine.textContent = id + " を間違いノートから外しました。";
+    } catch {
+        statusLine.textContent = "";
+        if (removed) {
+            errorLine.textContent = "問題は外しましたが、最新の学習状況を取得できませんでした。";
+            retry.hidden = false;
+        } else {
+            errorLine.textContent = "問題を外せませんでした。もう一度お試しください。";
+        }
+    } finally {
+        busy = false;
+        if (!redirecting) {
+            setRemoveButtonsDisabled(false);
+            if (removed) {
+                const controls = byId("mistake-list").querySelectorAll(".remove-mistake");
+                (controls[Math.min(index, controls.length - 1)] || byId("mistakes-heading")).focus();
+            } else {
+                originalButton.focus();
+            }
+        }
+    }
+}
+
+retry.addEventListener("click", load);
+load();
+</script>
 </body>
 </html>

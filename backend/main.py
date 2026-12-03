@@ -1,10 +1,17 @@
 import json
+import os
+import re
+import secrets
+import sqlite3
+import tempfile
+from contextlib import closing, contextmanager
+from html import escape
+from urllib.parse import urlencode, urlsplit
 from pathlib import Path
 
 from fastapi import HTTPException
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from fastapi import Form, Request
 
@@ -15,22 +22,93 @@ from fastapi.staticfiles import StaticFiles
 
 import bcrypt
 
-app = FastAPI()
-
-app.add_middleware(SessionMiddleware, secret_key="change-this-secret-key")
-
-
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 BASE_DIR = Path(__file__).parent.parent
 DATA_DIR = BASE_DIR / "data"
 TEMPLATES_DIR = BASE_DIR / "templates"
+DB_PATH = Path(os.environ.get("SITE_DB_PATH", BASE_DIR / "site.db"))
+
+
+def session_secret():
+    configured = os.environ.get("STUDY_SESSION_SECRET")
+    if configured:
+        if len(configured) < 32:
+            raise RuntimeError("STUDY_SESSION_SECRET must contain at least 32 characters")
+        return configured
+
+    # Keep a stable, private per-installation secret outside the repository.
+    target = Path.home() / ".kyodai-study-session-secret"
+    try:
+        saved = target.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as f:
+            temporary = Path(f.name)
+            f.write(secrets.token_urlsafe(48))
+        try:
+            try:
+                os.link(temporary, target)
+            except FileExistsError:
+                pass
+        finally:
+            temporary.unlink()
+        saved = target.read_text(encoding="utf-8").strip()
+    if len(saved) < 32:
+        raise RuntimeError("The site session secret is incomplete")
+    return saved
+
+
+app = FastAPI()
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=session_secret(),
+    session_cookie="study_session",
+    same_site="lax",
+    https_only=os.environ.get("STUDY_COOKIE_SECURE", "1") != "0",
+)
+LOGIN_DUMMY_HASH = bcrypt.hashpw(secrets.token_bytes(32), bcrypt.gensalt())
+
+PRIVATE_EXACT = {
+    "/problems-page", "/problems", "/metadata", "/mypage", "/study-dashboard",
+    "/my-mistakes", "/mypage-stats", "/year-progress", "/recent-solved",
+    "/login", "/register", "/logout",
+}
+PRIVATE_PREFIXES = (
+    "/problem/", "/problems/", "/add-mistake/", "/remove-mistake/",
+    "/is-mistake/", "/mark-solved/", "/is-solved/",
+)
+
+
+@app.middleware("http")
+async def no_cache_private_pages(request: Request, call_next):
+    path = request.url.path
+    origin = request.headers.get("origin")
+    if (request.method == "POST" and origin and
+        (path in {"/login", "/register"} or path.startswith(PRIVATE_PREFIXES))):
+        try:
+            valid = urlsplit(origin).netloc == request.url.netloc
+        except ValueError:
+            valid = False
+        if not valid:
+            return JSONResponse({"detail": "Cross-site request not allowed"}, status_code=403,
+                                headers={"Cache-Control": "private, no-store"})
+    response = await call_next(request)
+    if path.rstrip("/") in PRIVATE_EXACT or path.startswith(PRIVATE_PREFIXES):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+def signed_in_user_id(request: Request):
+    user_id = request.session.get("user_id")
+    if type(user_id) is int and user_id > 0:
+        return user_id
+    return None
+
+
+def require_user(request: Request):
+    user_id = signed_in_user_id(request)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Login required")
+    return user_id
+
 
 TOPIC_LEARNING_TAGS = {
     "KKT": ["stationarity", "complementary_slackness", "constraint_qualification"],
@@ -99,7 +177,7 @@ def unique_values(problems, field):
 
 
 @app.get("/metadata")
-def get_metadata():
+def get_metadata(_user_id: int = Depends(require_user)):
     problems = load_all_problems()
     return {
         "years": unique_values(problems, "year"),
@@ -113,15 +191,20 @@ def get_metadata():
 
 
 @app.get("/", response_class=HTMLResponse)
-def home():
-    html_path = TEMPLATES_DIR / "home.html"
-    with open(html_path, "r", encoding="utf-8") as f:
-        return f.read()
+def home(request: Request):
+    nav = ('<a href="/logout">ログアウト</a>' if signed_in_user_id(request) else
+           '<a href="/login">ログイン</a><a href="/register">新規登録</a>')
+    content = (TEMPLATES_DIR / "home.html").read_text(encoding="utf-8")
+    return HTMLResponse(content.replace("{{AUTH_NAV}}", nav),
+                        headers={"Cache-Control": "private, no-store"})
 
 
 @app.get("/problems-page", response_class=HTMLResponse)
 
-def problems_page():
+def problems_page(request: Request):
+
+    if signed_in_user_id(request) is None:
+        return login_redirect(request)
 
     html_path = TEMPLATES_DIR / "index.html"
 
@@ -131,7 +214,9 @@ def problems_page():
 
 
 @app.get("/problem/{problem_id}", response_class=HTMLResponse)
-def problem_page(problem_id: str):
+def problem_page(problem_id: str, request: Request):
+    if signed_in_user_id(request) is None:
+        return login_redirect(request)
     html_path = TEMPLATES_DIR / "problem.html"
     with open(html_path, "r", encoding="utf-8") as f:
         return f.read()
@@ -139,22 +224,19 @@ def problem_page(problem_id: str):
 
 @app.get("/problems")
 
-def get_problems():
+def get_problems(_user_id: int = Depends(require_user)):
 
     return load_all_problems_from_db()
 
 
 @app.get("/problems/{problem_id}")
-def get_problem(problem_id: str):
+def get_problem(problem_id: str, _user_id: int = Depends(require_user)):
     problems = load_all_problems()
     for problem in problems:
         if problem["id"] == problem_id:
             return problem
 
-    return {"error": "Problem not found"}
-
-import sqlite3
-DB_PATH = BASE_DIR / "site.db"
+    raise HTTPException(status_code=404, detail="Problem not found")
 
 def load_all_problems_from_db():
 
@@ -200,609 +282,256 @@ def load_all_problems_from_db():
 
     return problems
 
+def safe_destination(value: str | None) -> str:
+    """Only return to a known page on this site after signing in."""
+    if not value or len(value) > 512 or not value.startswith("/") or value.startswith("//"):
+        return "/mypage"
+    if any(ch in value for ch in ("\\", "\r", "\n", "\t")):
+        return "/mypage"
+    try:
+        target = urlsplit(value)
+    except ValueError:
+        return "/mypage"
+    if target.scheme or target.netloc:
+        return "/mypage"
+    if target.path not in {"/", "/mypage", "/problems-page"} and not re.fullmatch(
+        r"/problem/[^/]+", target.path
+    ):
+        return "/mypage"
+    return value
+
+
+def login_redirect(request: Request):
+    target = request.url.path
+    if request.url.query:
+        target += "?" + request.url.query
+    return RedirectResponse("/login?" + urlencode({"next": safe_destination(target)}), status_code=303)
+
+
+def auth_form(page, destination, error="", status_code=200):
+    content = (TEMPLATES_DIR / f"{page}.html").read_text(encoding="utf-8")
+    return HTMLResponse(
+        content.replace("{{NEXT_VALUE}}", escape(safe_destination(destination), quote=True))
+        .replace("{{FORM_ERROR}}", f'<p class="form-error" role="alert">{escape(error)}</p>' if error else ""),
+        status_code=status_code,
+    )
+
+
 @app.get("/register")
+def register_page(next: str | None = None):
+    return auth_form("register", next)
 
-def register_page():
-
-    html_path = TEMPLATES_DIR / "register.html"
-
-    with open(html_path, "r", encoding="utf-8") as f:
-
-        return HTMLResponse(f.read())
 
 @app.post("/register")
-def register(username: str = Form(...), password: str = Form(...)):
+def register(username: str = Form(...), password: str = Form(...), next: str = Form("/mypage")):
+    username = username.strip()
+    if not username or len(username) > 80 or not 1 <= len(password.encode("utf-8")) <= 72:
+        return auth_form("register", next, "ユーザー名とパスワードの長さを確認してください。", 400)
 
-    print("USERNAME =", repr(username))
-    print("PASSWORD =", repr(password))
-
-    if len(password.encode("utf-8")) > 72:
-        return "Password is too long. Please use a password within 72 bytes."
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    password_hash = bcrypt.hashpw(
-    password.encode("utf-8"),
-    bcrypt.gensalt()
-).decode("utf-8")
-
+    password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     try:
-        cur.execute(
-            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-            (username, password_hash)
-        )
-        conn.commit()
+        with db_connection() as conn, conn:
+            conn.execute(
+                "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                (username, password_hash),
+            )
     except sqlite3.IntegrityError:
-        conn.close()
-        return "Username already exists"
+        return auth_form("register", next, "このユーザー名はすでに使われています。", 409)
 
-    conn.close()
-    return RedirectResponse("/login", status_code=303)
+    return RedirectResponse("/login?" + urlencode({"next": safe_destination(next)}), status_code=303)
 
-    try:
-
-        cur.execute(
-
-            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-
-            (username, password_hash)
-
-        )
-
-        conn.commit()
-
-    except sqlite3.IntegrityError:
-
-        conn.close()
-
-        return "Username already exists"
-
-    conn.close()
-
-    return RedirectResponse("/login", status_code=303)
 
 @app.get("/login")
+def login_page(request: Request, next: str | None = None):
+    if signed_in_user_id(request) is not None:
+        return RedirectResponse(safe_destination(next), status_code=303)
+    return auth_form("login", next)
 
-def login_page():
-
-    html_path = TEMPLATES_DIR / "login.html"
-
-    with open(html_path, "r", encoding="utf-8") as f:
-
-        return HTMLResponse(f.read())
 
 @app.post("/login")
-def login(request: Request, username: str = Form(...), password: str = Form(...)):
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    cur = conn.cursor()
+def login(request: Request, username: str = Form(...), password: str = Form(...), next: str = Form("/mypage")):
+    if not 1 <= len(password.encode("utf-8")) <= 72:
+        return auth_form("login", next, "ユーザー名またはパスワードが正しくありません。", 401)
 
-    cur.execute("SELECT * FROM users WHERE username = ?", (username,))
-    user = cur.fetchone()
-    conn.close()
+    with db_connection() as conn:
+        user = conn.execute(
+            "SELECT id, username, password_hash FROM users WHERE username = ?", (username.strip(),)
+        ).fetchone()
+    # Match the normal bcrypt work factor even when the name is unknown.
+    stored = user["password_hash"].encode("utf-8") if user else LOGIN_DUMMY_HASH
+    try:
+        verified = bcrypt.checkpw(password.encode("utf-8"), stored)
+    except ValueError:
+        verified = False
+    if not user or not verified:
+        return auth_form("login", next, "ユーザー名またはパスワードが正しくありません。", 401)
 
-    if user is None:
-        return "User not found"
-
-    if not bcrypt.checkpw(
-
-    password.encode("utf-8"),
-
-    user["password_hash"].encode("utf-8")
-
-):  return "Wrong password"
-
+    request.session.clear()
     request.session["user_id"] = user["id"]
-    request.session["username"] = user["username"]
+    return RedirectResponse(safe_destination(next), status_code=303)
 
-    return RedirectResponse("/", status_code=303)
 
 @app.get("/logout")
 def logout(request: Request):
     request.session.clear()
     return RedirectResponse("/", status_code=303)
 
-def init_user_tables():
 
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
+@contextmanager
+def db_connection():
+    with closing(sqlite3.connect(DB_PATH, timeout=10)) as conn:
+        conn.row_factory = sqlite3.Row
+        yield conn
 
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE NOT NULL,
-        password_hash TEXT NOT NULL
-    )
-    """)
 
-    conn.commit()
-    conn.close()
+def init_study_tables():
+    with db_connection() as conn, conn:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS mistakes (
+                user_id INTEGER NOT NULL,
+                problem_id TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, problem_id)
+            );
+            CREATE TABLE IF NOT EXISTS solved_problems (
+                user_id INTEGER NOT NULL,
+                problem_id TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, problem_id)
+            );
+        """)
+
+
+init_study_tables()
+
+
+def check_problem(conn, problem_id):
+    if conn.execute("SELECT 1 FROM problems WHERE id = ?", (problem_id,)).fetchone() is None:
+        raise HTTPException(status_code=404, detail="Problem not found")
+
 
 @app.post("/add-mistake/{problem_id}")
-
-def add_mistake(problem_id: str, request: Request):
-
-    if "user_id" not in request.session:
-
-        return {"success": False, "message": "login required"}
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-
-    cur = conn.cursor()
-
-    cur.execute("""
-
-        INSERT OR IGNORE INTO mistakes (user_id, problem_id)
-
-        VALUES (?, ?)
-
-    """, (user_id, problem_id))
-
-    conn.commit()
-
-    conn.close()
-
+def add_mistake(problem_id: str, user_id: int = Depends(require_user)):
+    with db_connection() as conn, conn:
+        check_problem(conn, problem_id)
+        conn.execute(
+            "INSERT OR IGNORE INTO mistakes (user_id, problem_id) VALUES (?, ?)", (user_id, problem_id)
+        )
     return {"success": True}
+
 
 @app.post("/mark-solved/{problem_id}")
-
-def mark_solved(problem_id: str, request: Request):
-
-    if "user_id" not in request.session:
-
-        return {"success": False}
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-
-    cur = conn.cursor()
-
-    cur.execute("""
-
-        INSERT OR IGNORE INTO solved_problems (user_id, problem_id)
-
-        VALUES (?, ?)
-
-    """, (user_id, problem_id))
-
-    conn.commit()
-
-    conn.close()
-
+def mark_solved(problem_id: str, user_id: int = Depends(require_user)):
+    with db_connection() as conn, conn:
+        check_problem(conn, problem_id)
+        conn.execute(
+            "INSERT OR IGNORE INTO solved_problems (user_id, problem_id) VALUES (?, ?)", (user_id, problem_id)
+        )
     return {"success": True}
 
-def init_mistake_table():
 
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS mistakes (
-        user_id INTEGER NOT NULL,
-        problem_id TEXT NOT NULL,
-        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (user_id, problem_id)
-    )
-    """)
-
-    conn.commit()
-    conn.close()
-    
-def init_solved_table():
-
-    conn = sqlite3.connect(DB_PATH)
-
-    cur = conn.cursor()
-
-    cur.execute("""
-
-    CREATE TABLE IF NOT EXISTS solved_problems (
-
-        user_id INTEGER NOT NULL,
-
-        problem_id TEXT NOT NULL,
-
-        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-
-        PRIMARY KEY (user_id, problem_id)
-
-    )
-
-    """)
-
-    conn.commit()
-
-    conn.close()
-
-init_solved_table()
-    
 @app.post("/remove-mistake/{problem_id}")
-
-def remove_mistake(problem_id: str, request: Request):
-
-    if "user_id" not in request.session:
-
-        return {"success": False}
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-
-    cur = conn.cursor()
-
-    cur.execute("""
-
-        DELETE FROM mistakes
-
-        WHERE user_id = ? AND problem_id = ?
-
-    """, (user_id, problem_id))
-
-    conn.commit()
-
-    conn.close()
-
+def remove_mistake(problem_id: str, user_id: int = Depends(require_user)):
+    with db_connection() as conn, conn:
+        conn.execute("DELETE FROM mistakes WHERE user_id = ? AND problem_id = ?", (user_id, problem_id))
     return {"success": True}
+
 
 @app.get("/is-mistake/{problem_id}")
-def is_mistake(problem_id: str, request: Request):
-
-    if "user_id" not in request.session:
-        return {"saved": False}
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT 1 FROM mistakes
-        WHERE user_id = ? AND problem_id = ?
-    """, (user_id, problem_id))
-
-    row = cur.fetchone()
-
-    conn.close()
-
+def is_mistake(problem_id: str, user_id: int = Depends(require_user)):
+    with db_connection() as conn:
+        row = conn.execute(
+            "SELECT 1 FROM mistakes WHERE user_id = ? AND problem_id = ?", (user_id, problem_id)
+        ).fetchone()
     return {"saved": row is not None}
-
-
-init_user_tables()
-init_mistake_table()
-
-@app.get("/mypage")
-
-def mypage(request: Request):
-
-    if "user_id" not in request.session:
-
-        return RedirectResponse("/login", status_code=303)
-
-    html_path = TEMPLATES_DIR / "mypage.html"
-
-    with open(html_path, "r", encoding="utf-8") as f:
-
-        return HTMLResponse(f.read())
-@app.get("/my-mistakes")
-
-def my_mistakes(request: Request):
-
-    if "user_id" not in request.session:
-
-        return []
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-
-    cur = conn.cursor()
-
-    cur.execute("""
-
-        SELECT problem_id, created_at
-
-        FROM mistakes
-
-        WHERE user_id = ?
-
-        ORDER BY created_at DESC
-
-    """, (user_id,))
-
-    rows = cur.fetchall()
-
-    conn.close()
-
-    return [
-
-        {
-
-            "problem_id": row[0],
-
-            "created_at": row[1]
-
-        }
-
-        for row in rows
-
-    ]
-    
-    @app.get("/is-mistake/{problem_id}")
-    def is_mistake(problem_id: str, request: Request):
-
-      if "user_id" not in request.session:
-        return {"saved": False}
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT 1 FROM mistakes
-        WHERE user_id = ? AND problem_id = ?
-    """, (user_id, problem_id))
-
-    row = cur.fetchone()
-
-    conn.close()
-
-    return {"saved": row is not None}
-    
-
-@app.get("/mypage-stats")
-
-def mypage_stats(request: Request):
-
-    if "user_id" not in request.session:
-
-        return {
-
-            "solved": 0,
-
-            "mistakes": 0,
-
-            "reviewed": 0
-
-        }
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-
-    cur = conn.cursor()
-
-    cur.execute("""
-
-        SELECT COUNT(*)
-
-        FROM solved_problems
-
-        WHERE user_id = ?
-
-    """, (user_id,))
-
-    solved_count = cur.fetchone()[0]
-@app.get("/mypage-stats")
-def mypage_stats(request: Request):
-
-    if "user_id" not in request.session:
-        return {"solved": 0, "mistakes": 0, "reviewed": 0}
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT COUNT(*)
-        FROM solved_problems
-        WHERE user_id = ?
-    """, (user_id,))
-    solved_count = cur.fetchone()[0]
-
-    cur.execute("""
-        SELECT COUNT(*)
-        FROM mistakes
-        WHERE user_id = ?
-    """, (user_id,))
-    mistake_count = cur.fetchone()[0]
-
-    conn.close()
-
-    return {
-        "solved": solved_count,
-        "mistakes": mistake_count,
-        "reviewed": 0
-    }
 
 
 @app.get("/is-solved/{problem_id}")
-def is_solved(problem_id: str, request: Request):
-
-    if "user_id" not in request.session:
-        return {"solved": False}
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT 1
-        FROM solved_problems
-        WHERE user_id = ? AND problem_id = ?
-    """, (user_id, problem_id))
-
-    row = cur.fetchone()
-    conn.close()
-
+def is_solved(problem_id: str, user_id: int = Depends(require_user)):
+    with db_connection() as conn:
+        row = conn.execute(
+            "SELECT 1 FROM solved_problems WHERE user_id = ? AND problem_id = ?", (user_id, problem_id)
+        ).fetchone()
     return {"solved": row is not None}
 
-@app.get("/mypage-stats")
-def mypage_stats(request: Request):
 
-    if "user_id" not in request.session:
-        return {"solved": 0, "mistakes": 0, "reviewed": 0}
+@app.get("/mypage", response_class=HTMLResponse)
+def mypage(request: Request):
+    if signed_in_user_id(request) is None:
+        return login_redirect(request)
+    return HTMLResponse((TEMPLATES_DIR / "mypage.html").read_text(encoding="utf-8"))
 
-    user_id = request.session["user_id"]
 
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT COUNT(*)
-        FROM solved_problems
-        WHERE user_id = ?
-    """, (user_id,))
-    solved_count = cur.fetchone()[0]
-
-    cur.execute("""
-        SELECT COUNT(*)
-        FROM mistakes
-        WHERE user_id = ?
-    """, (user_id,))
-    mistake_count = cur.fetchone()[0]
-
-    conn.close()
-
+def study_dashboard_data(user_id):
+    with db_connection() as conn:
+        # Use one SQLite snapshot for the list and counters on the same page.
+        conn.execute("BEGIN")
+        years = [
+            dict(row) for row in conn.execute("""
+                SELECT p.year, COUNT(*) AS total, COUNT(s.problem_id) AS solved
+                FROM problems p
+                LEFT JOIN solved_problems s ON s.problem_id = p.id AND s.user_id = ?
+                GROUP BY p.year ORDER BY p.year DESC
+            """, (user_id,))
+        ]
+        mistakes = [
+            dict(row) for row in conn.execute("""
+                SELECT m.problem_id, p.year, m.created_at
+                FROM mistakes m LEFT JOIN problems p ON p.id = m.problem_id
+                WHERE m.user_id = ? ORDER BY m.created_at DESC, m.problem_id
+            """, (user_id,))
+        ]
+        solved = [
+            dict(row) for row in conn.execute("""
+                SELECT s.problem_id, p.year, s.created_at
+                FROM solved_problems s LEFT JOIN problems p ON p.id = s.problem_id
+                WHERE s.user_id = ? ORDER BY s.created_at DESC, s.problem_id
+            """, (user_id,))
+        ]
+    for year in years:
+        year["rate"] = round(100 * year["solved"] / year["total"], 1)
+    total = sum(year["total"] for year in years)
+    completed = sum(year["solved"] for year in years)
     return {
-        "solved": solved_count,
-        "mistakes": mistake_count,
-        "reviewed": 0
+        "total": {"problems": total, "solved": completed, "mistakes": len(mistakes),
+                  "rate": round(100 * completed / total, 1) if total else 0},
+        "years": years, "mistakes": mistakes, "solved": solved,
     }
+
+
+@app.get("/study-dashboard")
+def study_dashboard(user_id: int = Depends(require_user)):
+    return study_dashboard_data(user_id)
+
+
+# Keep existing study endpoints working for old tabs and direct links.
+@app.get("/my-mistakes")
+def my_mistakes(user_id: int = Depends(require_user)):
+    return study_dashboard_data(user_id)["mistakes"]
+
+
+@app.get("/mypage-stats")
+def mypage_stats(user_id: int = Depends(require_user)):
+    total = study_dashboard_data(user_id)["total"]
+    return {"solved": total["solved"], "mistakes": total["mistakes"], "reviewed": 0}
 
 
 @app.get("/year-progress")
-def year_progress(request: Request):
+def year_progress(user_id: int = Depends(require_user)):
+    dashboard = study_dashboard_data(user_id)
+    return {"total": dashboard["total"], "years": dashboard["years"]}
 
-    if "user_id" not in request.session:
-        return []
 
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT year, COUNT(*)
-        FROM problems
-        GROUP BY year
-        ORDER BY year
-    """)
-    total_rows = cur.fetchall()
-
-    cur.execute("""
-        SELECT p.year, COUNT(*)
-        FROM solved_problems s
-        JOIN problems p ON s.problem_id = p.id
-        WHERE s.user_id = ?
-        GROUP BY p.year
-    """, (user_id,))
-    solved_rows = cur.fetchall()
-
-    conn.close()
-
-    solved_dict = {year: count for year, count in solved_rows}
-
-    year_data = [
-        {
-            "year": year,
-            "solved": solved_dict.get(year, 0),
-            "total": total,
-            "rate": round(solved_dict.get(year, 0) / total * 100, 1)
-        }
-        for year, total in total_rows
-    ]
-
-    total_solved = sum(item["solved"] for item in year_data)
-    total_problems = sum(item["total"] for item in year_data)
-    total_rate = round(total_solved / total_problems * 100, 1) if total_problems else 0
-
-    return {
-        "total": {
-            "solved": total_solved,
-            "problems": total_problems,
-            "rate": total_rate
-        },
-        "years": year_data
-    }
 @app.get("/recent-solved")
-def recent_solved(request: Request):
+def recent_solved(user_id: int = Depends(require_user)):
+    return study_dashboard_data(user_id)["solved"][:5]
 
-    if "user_id" not in request.session:
-        return []
 
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT problem_id, created_at
-        FROM solved_problems
-        WHERE user_id = ?
-        ORDER BY created_at DESC
-        LIMIT 5
-    """, (user_id,))
-
-    rows = cur.fetchall()
-    conn.close()
-
-    return [
-        {
-            "problem_id": row[0],
-            "created_at": row[1]
-        }
-        for row in rows
-    ]
-    
-@app.get("/mistake-topic-stats")
-def mistake_topic_stats(request: Request):
-
-    if "user_id" not in request.session:
-        return []
-
-    user_id = request.session["user_id"]
-
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT m.problem_id
-        FROM mistakes m
-        WHERE m.user_id = ?
-    """, (user_id,))
-
-    mistake_ids = [row[0] for row in cur.fetchall()]
-    conn.close()
-
-    problems = load_all_problems()
-
-    topic_count = {}
-
-    for problem in problems:
-        if problem["id"] in mistake_ids:
-            topics = problem.get("topics", [])
-
-            for topic in topics:
-                topic_count[topic] = topic_count.get(topic, 0) + 1
-
-    return [
-        {
-            "topic": topic,
-            "count": count
-        }
-        for topic, count in sorted(
-            topic_count.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )
-    ]
 @app.get("/knowledge")
 def knowledge_page():
     html_path = TEMPLATES_DIR / "knowledge.html"
@@ -909,4 +638,4 @@ def convex_function_page():
     with open(html_path, "r", encoding="utf-8") as f:
 
         return HTMLResponse(f.read())
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")

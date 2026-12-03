@@ -198,13 +198,30 @@ const labels = {
 
 let allProblems = [];
 
-fetch("/problems")
+class SessionExpired extends Error {}
+async function studyFetch(url, options) {
+  const response = await fetch(url, options);
+  if (response.status === 401) {
+    const next = location.pathname + location.search;
+    location.replace("/login?" + new URLSearchParams({next}));
+    throw new SessionExpired();
+  }
+  if (!response.ok) throw new Error("通信に失敗しました。");
+  return response;
+}
+
+function reportActionError(error) {
+  if (!(error instanceof SessionExpired)) alert("通信に失敗しました。もう一度お試しください。");
+}
+
+studyFetch("/problems")
   .then(response => response.json())
   .then(data => {
     allProblems = data;
     renderProblem();
   })
   .catch(error => {
+    if (error instanceof SessionExpired) return;
     document.getElementById("content").innerHTML =
       `<h1>${t("error")}</h1><pre>${escapeHtml(error)}</pre>`;
   });
@@ -318,7 +335,7 @@ function markAsMistake() {
       return;
     }
 
-    fetch(`/remove-mistake/${problemId}`, {
+    studyFetch(`/remove-mistake/${problemId}`, {
       method: "POST"
     })
       .then(response => response.json())
@@ -330,10 +347,10 @@ function markAsMistake() {
         } else {
           alert("削除に失敗しました");
         }
-      });
+      }).catch(reportActionError);
 
   } else {
-    fetch(`/add-mistake/${problemId}`, {
+    studyFetch(`/add-mistake/${problemId}`, {
       method: "POST"
     })
       .then(response => response.json())
@@ -345,7 +362,7 @@ function markAsMistake() {
         } else {
           alert("ログインしてください");
         }
-      });
+      }).catch(reportActionError);
   }
 }
 
@@ -356,7 +373,7 @@ function checkMistakeStatus() {
     return;
   }
 
-  fetch(`/is-mistake/${problemId}`)
+  studyFetch(`/is-mistake/${problemId}`)
     .then(response => response.json())
     .then(data => {
       if (data.saved) {
@@ -368,7 +385,7 @@ function checkMistakeStatus() {
         btn.style.background = "#2563eb";
         btn.dataset.saved = "false";
       }
-    });
+    }).catch(() => {});
 }
 
 function markSolved() {
@@ -378,7 +395,7 @@ function markSolved() {
     return;
   }
 
-  fetch(`/mark-solved/${problemId}`, {
+  studyFetch(`/mark-solved/${problemId}`, {
     method: "POST"
   })
     .then(response => response.json())
@@ -391,7 +408,7 @@ function markSolved() {
       } else {
         alert("ログインしてください");
       }
-    });
+    }).catch(reportActionError);
 }
 
 function checkSolvedStatus() {
@@ -401,7 +418,7 @@ function checkSolvedStatus() {
     return;
   }
 
-  fetch(`/is-solved/${problemId}`)
+  studyFetch(`/is-solved/${problemId}`)
     .then(response => response.json())
     .then(data => {
       if (data.solved) {
@@ -410,7 +427,7 @@ function checkSolvedStatus() {
         btn.style.color = "white";
         btn.disabled = true;
       }
-    });
+    }).catch(() => {});
 }
 
 </script>
