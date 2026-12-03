@@ -398,6 +398,15 @@ def init_study_tables():
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (user_id, problem_id)
             );
+            CREATE TABLE IF NOT EXISTS study_mistakes (
+                user_id INTEGER NOT NULL,
+                problem_id TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, problem_id)
+            );
+            CREATE TABLE IF NOT EXISTS study_migrations (
+                name TEXT PRIMARY KEY
+            );
             CREATE TABLE IF NOT EXISTS solved_problems (
                 user_id INTEGER NOT NULL,
                 problem_id TEXT NOT NULL,
@@ -405,6 +414,21 @@ def init_study_tables():
                 PRIMARY KEY (user_id, problem_id)
             );
         """)
+        # The legacy public WSGI assigned guest mistakes to account 1. Preserve
+        # its original table, but never attribute those shared rows to that user.
+        shared = os.environ.get("STUDY_LEGACY_SHARED_USER")
+        shared_user = int(shared) if shared else None
+        conn.execute("BEGIN IMMEDIATE")
+        key = "per-account-mistakes-v1"
+        if conn.execute("SELECT 1 FROM study_migrations WHERE name = ?", (key,)).fetchone() is None:
+            conn.execute("""
+                INSERT OR IGNORE INTO study_mistakes (user_id, problem_id, created_at)
+                SELECT m.user_id, m.problem_id, m.created_at
+                FROM mistakes m JOIN users u ON u.id = m.user_id
+                WHERE ? IS NULL OR m.user_id <> ?
+            """, (shared_user, shared_user))
+            conn.execute("INSERT INTO study_migrations (name) VALUES (?)", (key,))
+
 
 
 init_study_tables()
@@ -420,7 +444,7 @@ def add_mistake(problem_id: str, user_id: int = Depends(require_user)):
     with db_connection() as conn, conn:
         check_problem(conn, problem_id)
         conn.execute(
-            "INSERT OR IGNORE INTO mistakes (user_id, problem_id) VALUES (?, ?)", (user_id, problem_id)
+            "INSERT OR IGNORE INTO study_mistakes (user_id, problem_id) VALUES (?, ?)", (user_id, problem_id)
         )
     return {"success": True}
 
@@ -438,7 +462,7 @@ def mark_solved(problem_id: str, user_id: int = Depends(require_user)):
 @app.post("/remove-mistake/{problem_id}")
 def remove_mistake(problem_id: str, user_id: int = Depends(require_user)):
     with db_connection() as conn, conn:
-        conn.execute("DELETE FROM mistakes WHERE user_id = ? AND problem_id = ?", (user_id, problem_id))
+        conn.execute("DELETE FROM study_mistakes WHERE user_id = ? AND problem_id = ?", (user_id, problem_id))
     return {"success": True}
 
 
@@ -446,7 +470,7 @@ def remove_mistake(problem_id: str, user_id: int = Depends(require_user)):
 def is_mistake(problem_id: str, user_id: int = Depends(require_user)):
     with db_connection() as conn:
         row = conn.execute(
-            "SELECT 1 FROM mistakes WHERE user_id = ? AND problem_id = ?", (user_id, problem_id)
+            "SELECT 1 FROM study_mistakes WHERE user_id = ? AND problem_id = ?", (user_id, problem_id)
         ).fetchone()
     return {"saved": row is not None}
 
@@ -482,7 +506,7 @@ def study_dashboard_data(user_id):
         mistakes = [
             dict(row) for row in conn.execute("""
                 SELECT m.problem_id, p.year, m.created_at
-                FROM mistakes m LEFT JOIN problems p ON p.id = m.problem_id
+                FROM study_mistakes m LEFT JOIN problems p ON p.id = m.problem_id
                 WHERE m.user_id = ? ORDER BY m.created_at DESC, m.problem_id
             """, (user_id,))
         ]

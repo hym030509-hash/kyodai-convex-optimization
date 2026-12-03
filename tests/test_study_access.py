@@ -4,6 +4,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -96,6 +97,26 @@ class StudyAccessTest(unittest.TestCase):
                 self.assertEqual(r.headers["Location"], "/mypage")
             self.assertEqual(c.get("/login", params={"next": "/problems-page?year=2012#H24-iii"}).headers["Location"],
                              "/problems-page?year=2012#H24-iii")
+
+    def test_legacy_shared_wrong_answers_are_preserved_not_attributed(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "legacy.db"
+            with sqlite3.connect(p) as db:
+                db.executescript("""
+                    CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, password_hash TEXT);
+                    CREATE TABLE mistakes (user_id INTEGER, problem_id TEXT, created_at TEXT,
+                                           PRIMARY KEY (user_id, problem_id));
+                    INSERT INTO users VALUES (1, 'first', 'test'), (2, 'second', 'test');
+                    INSERT INTO mistakes VALUES (1, 'H23-i', '2026-01-01'),
+                                                (2, 'H24-i', '2026-01-02');
+                """)
+            with patch.object(self.server, "DB_PATH", p), patch.dict(os.environ, STUDY_LEGACY_SHARED_USER="1"):
+                self.server.init_study_tables()
+                self.server.init_study_tables()
+            with sqlite3.connect(p) as db:
+                self.assertEqual(db.execute("SELECT user_id, problem_id FROM study_mistakes").fetchall(),
+                                 [(2, "H24-i")])
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM mistakes").fetchone(), (2,))
 
     def test_records_are_private_complete_consistent_and_persistent(self):
         with self.client() as a, self.client() as b:
