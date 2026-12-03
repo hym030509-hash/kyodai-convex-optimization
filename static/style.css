@@ -17,6 +17,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px 20px;
     box-sizing: border-box;
 }
 
@@ -31,7 +32,8 @@ body {
 .site-nav,
 .nav-links {
     display: flex;
-    gap: 32px;
+    gap: 10px clamp(12px, 2.4vw, 24px);
+    flex-wrap: wrap;
     align-items: center;
 }
 
@@ -45,6 +47,7 @@ body {
     box-shadow: none;
     padding: 0;
     border-radius: 0;
+    white-space: nowrap;
 }
 
 .site-nav a:hover,
@@ -253,4 +256,20 @@ body {
     .menu-grid {
         grid-template-columns: 1fr;
     }
+}
+.site-nav a.module-nav-link,
+.nav-links a.module-nav-link {
+    color: #1746a2;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+.site-nav a.module-nav-link:hover,
+.nav-links a.module-nav-link:hover,
+.site-nav a.module-nav-link[aria-current="page"],
+.nav-links a.module-nav-link[aria-current="page"] {
+    background: #dbeafe;
+    color: #163c7a;
 }

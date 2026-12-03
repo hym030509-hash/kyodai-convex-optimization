@@ -1,0 +1,88 @@
+.module-page {
+  --mk-ink:#112444;
+  --mk-copy:#334765;
+  --mk-muted:#536784;
+  --mk-blue:#1746a2;
+  --mk-line:#d5e0ee;
+  --mk-surface:#fff;
+  background:#f3f6fb;
+  color:var(--mk-ink);
+}
+.module-page [hidden] { display:none !important; }
+.module-page :focus-visible {
+  outline:3px solid #2458b8;
+  outline-offset:4px;
+}
+.module-page .site-logo { text-decoration:none; }
+.module-page .site-header { flex-wrap:wrap; gap:12px 20px; }
+.module-page .site-nav { flex-wrap:wrap; gap:10px 17px; }
+.module-page .site-nav a { font-size:0.95rem; }
+.mk-skip {
+  position:absolute; z-index:3; top:8px; left:10px; transform:translateY(-160%);
+  padding:10px 14px; background:white; color:var(--mk-blue);
+}
+.mk-skip:focus { transform:none; }
+.module-shell { width:min(1050px,calc(100% - 36px)); margin:24px auto 64px; }
+.mk-hero {
+  background:linear-gradient(125deg,#fff,#eaf2ff);
+  border:1px solid var(--mk-line);
+  border-radius:22px;
+  padding:clamp(22px,6vw,52px);
+}
+.mk-eyebrow, .mk-overline { color:var(--mk-blue); font-weight:750; letter-spacing:.1em; font-size:.78rem; }
+.mk-eyebrow { margin:0 0 12px; }
+.mk-eyebrow span { margin-left:8px; padding:3px 8px; border-radius:20px; background:#dceaff; }
+.mk-hero h1 { font-size:clamp(2rem,6vw,3.4rem); margin:0; line-height:1.18; }
+.mk-lede { max-width:68ch; color:var(--mk-copy); line-height:1.8; margin:12px 0 20px; white-space:pre-line; }
+.mk-page-links,.mk-topic-nav { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.mk-page-links a,.mk-topic-nav a {
+  display:inline-flex; align-items:center; min-height:40px; padding:0 11px;
+  color:var(--mk-blue); background:#f8fbff; border:1px solid var(--mk-line);
+  border-radius:8px; text-decoration:none; font-weight:650;
+}
+.mk-page-links a:first-child { background:#194caa;color:white;border-color:#194caa; }
+.mk-topic-nav { margin:0 0 16px; }
+.mk-topic-nav a { font-size:.88rem; background:#edf4ff; }
+.mk-area { margin-top:36px; scroll-margin-top:16px; }
+.mk-title-row { margin-bottom:14px; }
+.mk-title-row h2 { margin:4px 0; font-size:clamp(1.45rem,4vw,2.1rem); }
+.mk-title-row p { margin:6px 0 0; color:var(--mk-copy); line-height:1.7; }
+.mk-card,.mk-practice-panel,.mk-references {
+  background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:14px;
+  padding:clamp(16px,4.5vw,28px); box-shadow:0 6px 20px #1f386309;
+}
+.mk-card { margin-bottom:14px; scroll-margin-top:16px; min-width:0; }
+.mk-card h3 { margin:0 0 6px; font-size:1.2rem; }
+.mk-card .mk-section-number { color:var(--mk-blue); margin-right:8px; font-size:.9rem; font-variant-numeric:tabular-nums; }
+.mk-math { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.88; color:var(--mk-copy); min-width:0; }
+.mk-math mjx-container[display="true"] {
+  max-width:100%; overflow-x:auto; overflow-y:hidden;
+  padding-bottom:4px;
+}
+.mk-example,.mk-problem { background:#f5f8ff; border:1px solid var(--mk-line); border-radius:10px; margin-top:14px; padding:14px; min-width:0; }
+.mk-example h4,.mk-problem h3 { margin:0 0 6px; }
+.mk-solution { margin-top:12px; border-top:1px solid var(--mk-line); }
+.mk-solution summary { color:var(--mk-blue); font-weight:750; cursor:pointer; padding:10px 0; }
+.mk-solution[open] > .mk-math { padding:4px 0 8px; }
+.mk-controls { display:flex; gap:12px; align-items:end; flex-wrap:wrap; }
+.mk-controls > div { flex:1 1 200px; }
+.mk-controls label { display:block; font-weight:700; margin-bottom:6px; }
+.mk-controls select,.mk-button {
+  min-height:44px; padding:8px 12px; box-sizing:border-box;
+  border:1px solid var(--mk-line); border-radius:8px; font:inherit;
+}
+.mk-controls select { width:100%; color:var(--mk-ink); background:white; }
+.mk-button { background:#194caa;color:white;font-weight:750;cursor:pointer; }
+.mk-button:hover:not(:disabled) { background:#123c88; }
+.mk-button:disabled { opacity:.7;cursor:wait; }
+.mk-muted,.mk-status { margin:9px 0 0; color:var(--mk-muted); line-height:1.55; }
+.mk-status:empty { display:none; }
+.mk-status.mk-error { color:#9e242b; }
+.mk-references { padding-left:clamp(34px,6vw,54px); }
+.mk-references li { padding:4px 0; line-height:1.65; overflow-wrap:anywhere; }
+.mk-references a { color:var(--mk-blue); text-decoration:underline; }
+@media(max-width:500px) {
+  .module-shell { width:calc(100% - 24px); margin-top:14px; }
+  .mk-controls .mk-button { width:100%; }
+  .mk-hero,.mk-card,.mk-practice-panel { border-radius:12px; }
+}

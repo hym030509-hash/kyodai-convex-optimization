@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}} | 京大最適化学習サイト</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/learning.css">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      startup: { typeset: false }
+    };
+  </script>
+  <script async id="mathjax" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script defer src="/static/learning.js"></script>
+</head>
+<body class="module-page" data-module="{{MODULE}}">
+  <a class="mk-skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <a class="site-logo" href="/">京大最適化学習サイト</a>
+    <nav class="site-nav" aria-label="メインナビゲーション">
+      <a href="/">ホーム</a>
+      <a href="/problems-page">過去問一覧</a>
+      <a href="/knowledge">基礎知識</a>
+      <a href="/mypage">マイページ</a>
+      {{AUTH_NAV}}
+    </nav>
+  </header>
+  <main id="main" class="module-shell">
+    <section class="mk-hero" aria-labelledby="module-title">
+      <p class="mk-eyebrow">分野別学習 <span>{{NUMBER}}</span></p>
+      <h1 id="module-title">{{TITLE}}</h1>
+      <p id="module-subtitle" class="mk-lede">知識点を確認し、例題とランダム演習で理解を深めましょう。</p>
+      <nav class="mk-page-links" aria-label="この教材の中を移動">
+        <a href="#lessons">知識点・例題</a>
+        <a href="#practice">ランダム演習</a>
+        <a href="#references">参考文献</a>
+      </nav>
+    </section>
+    <p id="module-status" class="mk-status" role="status">教材を読み込んでいます…</p>
+    <button type="button" class="mk-button" id="retry-module" hidden>読み込みを再試行</button>
+    <div id="module-content" hidden>
+      <section id="lessons" class="mk-area" aria-labelledby="lesson-title">
+        <div class="mk-title-row"><span class="mk-overline">01 / 要点</span>
+          <h2 id="lesson-title">知識点・例題</h2>
+          <p>基本事項を押さえたら、例題に取り組んでから解答を開きましょう。</p>
+        </div>
+        <nav id="topic-nav" class="mk-topic-nav" aria-label="知識点一覧"></nav>
+        <div id="lesson-list"></div>
+      </section>
+      <section id="practice" class="mk-area" aria-labelledby="practice-title">
+        <div class="mk-title-row"><span class="mk-overline">02 / 演習</span>
+          <h2 id="practice-title">ランダム演習</h2>
+          <p id="bank-summary">問題の一覧からランダムに出題します。</p>
+        </div>
+        <div class="mk-practice-panel">
+          <div class="mk-controls">
+            <div><label for="practice-topic">出題範囲</label><select id="practice-topic">
+              <option value="">すべての分野</option></select></div>
+            <button type="button" id="draw-practice" class="mk-button">問題を生成</button>
+          </div>
+          <p id="practice-count" class="mk-muted" aria-live="polite"></p>
+          <p id="practice-status" class="mk-status" role="status"></p>
+          <div id="practice-result" hidden></div>
+        </div>
+      </section>
+      <section id="references" class="mk-area" aria-labelledby="ref-title">
+        <div class="mk-title-row"><span class="mk-overline">03 / 出典</span>
+          <h2 id="ref-title">参考文献</h2>
+          <p>知識点の整理と検算に参照した資料です。例題と演習の文章・解答は本サイト用に作成しています。</p>
+        </div>
+        <ol id="reference-list" class="mk-references"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

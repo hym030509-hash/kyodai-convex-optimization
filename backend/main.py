@@ -10,7 +10,7 @@ from urllib.parse import urlencode, urlsplit
 from pathlib import Path
 
 from fastapi import HTTPException
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from fastapi import Form, Request
@@ -21,6 +21,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from fastapi.staticfiles import StaticFiles
 
 import bcrypt
+
+from . import learning
 
 BASE_DIR = Path(__file__).parent.parent
 DATA_DIR = BASE_DIR / "data"
@@ -195,8 +197,8 @@ def home(request: Request):
     nav = ('<a href="/logout">ログアウト</a>' if signed_in_user_id(request) else
            '<a href="/login">ログイン</a><a href="/register">新規登録</a>')
     content = (TEMPLATES_DIR / "home.html").read_text(encoding="utf-8")
-    return HTMLResponse(content.replace("{{AUTH_NAV}}", nav),
-                        headers={"Cache-Control": "private, no-store"})
+    return site_html(content.replace("{{AUTH_NAV}}", nav),
+                     headers={"Cache-Control": "private, no-store"})
 
 
 @app.get("/problems-page", response_class=HTMLResponse)
@@ -210,7 +212,7 @@ def problems_page(request: Request):
 
     with open(html_path, "r", encoding="utf-8") as f:
 
-        return f.read()
+        return site_html(f.read())
 
 
 @app.get("/problem/{problem_id}", response_class=HTMLResponse)
@@ -219,7 +221,7 @@ def problem_page(problem_id: str, request: Request):
         return login_redirect(request)
     html_path = TEMPLATES_DIR / "problem.html"
     with open(html_path, "r", encoding="utf-8") as f:
-        return f.read()
+        return site_html(f.read())
 
 
 @app.get("/problems")
@@ -488,7 +490,7 @@ def is_solved(problem_id: str, user_id: int = Depends(require_user)):
 def mypage(request: Request):
     if signed_in_user_id(request) is None:
         return login_redirect(request)
-    return HTMLResponse((TEMPLATES_DIR / "mypage.html").read_text(encoding="utf-8"))
+    return site_html((TEMPLATES_DIR / "mypage.html").read_text(encoding="utf-8"))
 
 
 def study_dashboard_data(user_id):
@@ -556,12 +558,65 @@ def recent_solved(user_id: int = Depends(require_user)):
     return study_dashboard_data(user_id)["solved"][:5]
 
 
+NAV_KNOWLEDGE = '<a href="/knowledge">基礎知識</a>'
+
+
+def site_html(content, headers=None, active=None):
+    # All existing navigation headers share this link. Limit insertion to
+    # the first occurrence so a separate learning-page CTA is not altered.
+    links = []
+    for name, (label, _) in learning.MODULES.items():
+        path = "/ode" if name == "ode" else "/complex-functions"
+        current = ' aria-current="page"' if active == name else ""
+        links.append(f'<a class="module-nav-link" href="{path}"{current}>{label}</a>')
+    return HTMLResponse(
+        content.replace(NAV_KNOWLEDGE, "\n    ".join([NAV_KNOWLEDGE, *links]), 1),
+        headers=headers,
+    )
+
+
+def module_page(name, request):
+    title, number = learning.MODULES[name]
+    nav = ('<a href="/logout">ログアウト</a>' if signed_in_user_id(request) else
+           '<a href="/login">ログイン</a><a href="/register">新規登録</a>')
+    template = (TEMPLATES_DIR / "learning_module.html").read_text(encoding="utf-8")
+    return site_html(template.replace("{{MODULE}}", name).replace("{{TITLE}}", title)
+                     .replace("{{NUMBER}}", number).replace("{{AUTH_NAV}}", nav),
+                     headers={"Cache-Control": "private, no-store"}, active=name)
+
+
+@app.get("/ode", response_class=HTMLResponse)
+def ode_page(request: Request):
+    return module_page("ode", request)
+
+
+@app.get("/complex-functions", response_class=HTMLResponse)
+def complex_page(request: Request):
+    return module_page("complex", request)
+
+
+@app.get("/api/learning/{name}")
+def learning_overview(name: str):
+    return learning.overview(name)
+
+
+@app.get("/api/learning/{name}/practice")
+def learning_practice(
+    name: str,
+    topic: str = Query(default="", max_length=120),
+    seen: str = Query(default="", max_length=4096),
+    previous: str = Query(default="", max_length=80),
+):
+    return JSONResponse(learning.draw(name, topic, seen, previous),
+                        headers={"Cache-Control": "no-store"})
+
+
 @app.get("/knowledge")
 def knowledge_page():
     html_path = TEMPLATES_DIR / "knowledge.html"
 
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
     
 @app.get("/knowledge/euclidean-kkt")
 
@@ -571,14 +626,14 @@ def euclidean_kkt_page():
 
     with open(html_path, "r", encoding="utf-8") as f:
 
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 @app.get("/knowledge/euclidean-duality")
 def euclidean_duality_page():
     html_path = TEMPLATES_DIR / "knowledge_duality.html"
 
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 
 @app.get("/knowledge/gradient-descent")
@@ -586,7 +641,7 @@ def gradient_descent_page():
     html_path = TEMPLATES_DIR / "knowledge_gradient_descent.html"
 
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 
 @app.get("/knowledge/riemannian-gradient")
@@ -594,34 +649,34 @@ def riemannian_gradient_page():
     html_path = TEMPLATES_DIR / "knowledge_riemannian_gradient.html"
 
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 @app.get("/knowledge/newton-method")
 def newton_method_page():
     html_path = TEMPLATES_DIR / "knowledge_newton_method.html"
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 
 @app.get("/knowledge/retraction")
 def retraction_page():
     html_path = TEMPLATES_DIR / "knowledge_retraction.html"
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 
 @app.get("/knowledge/vector-transport")
 def vector_transport_page():
     html_path = TEMPLATES_DIR / "knowledge_vector_transport.html"
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 
 @app.get("/knowledge/riemannian-cg")
 def riemannian_cg_page():
     html_path = TEMPLATES_DIR / "knowledge_riemannian_cg.html"
     with open(html_path, "r", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 @app.get("/knowledge/linear-algebra")
 
@@ -631,7 +686,7 @@ def linear_algebra_page():
 
     with open(html_path, "r", encoding="utf-8") as f:
 
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 @app.get("/knowledge/calculus")
 
@@ -641,7 +696,7 @@ def calculus_page():
 
     with open(html_path, "r", encoding="utf-8") as f:
 
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 @app.get("/knowledge/convex-set")
 
@@ -651,7 +706,7 @@ def convex_set_page():
 
     with open(html_path, "r", encoding="utf-8") as f:
 
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 
 @app.get("/knowledge/convex-function")
 
@@ -661,5 +716,5 @@ def convex_function_page():
 
     with open(html_path, "r", encoding="utf-8") as f:
 
-        return HTMLResponse(f.read())
+        return site_html(f.read())
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
