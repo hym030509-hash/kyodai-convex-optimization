@@ -1,0 +1,97 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setCJKmainfont{IPAexMincho}
+\title{京都大学大学院 数理工学専攻}
+\author{凸最適化 過去問}
+\date{H23 (OR) 問3}
+\begin{document}
+\maketitle
+$\mathbb{R}^n_+=\{x\in\mathbb{R}^n\mid x_i\ge 0\ (i=1,\ldots,n)\}$，$\mathbb{R}^n_{++}=\{x\in\mathbb{R}^n\mid x_i>0\ (i=1,\ldots,n)\}$ とする。関数 $\psi:\mathbb{R}^n_+\to\mathbb{R}$ を
+\[
+\psi(x)=\sum_{i=1}^{n}x_i\ln x_i
+\]
+と定義する。ただし，$\ln$ は自然対数を表し，$0\ln 0=0$ とする。さらに，関数 $B_\psi:\mathbb{R}^n_+\times\mathbb{R}^n_{++}\to\mathbb{R}$ を次のように定義する。
+\[
+B_\psi(x,y)=\psi(x)-\psi(y)-\nabla\psi(y)^\top(x-y)
+\]
+ただし，$\top$ は転置記号である。
+
+次に，パラメータ $t\in\mathbb{R}$ を含む非線形計画問題 $\mathrm{P}(t)$ を考える。
+\[
+\begin{aligned}
+\mathrm{P}(t)\quad \text{minimize}\quad & tc^\top x+B_\psi(x,y)\\
+\text{subject to}\quad & \sum_{i=1}^n x_i=1,\\
+& x_i\ge 0\quad (i=1,\ldots,n).
+\end{aligned}
+\]
+ここで，決定変数は $x$ であり，$c\in\mathbb{R}^n$ と $y\in\mathbb{R}^n_{++}$ は定数ベクトルである。問題 $\mathrm{P}(t)$ には唯一の解 $x(t)$ が存在し，$x_i(t)>0\ (i=1,\ldots,n)$ が成り立つことが知られている。以下の問 (i)–(iv) に答えよ。
+\section*{(i)}
+任意の $x,y\in\mathbb{R}^n_{++}$ に対して，$B_\psi(x,y)\ge 0$ となることを示せ。
+
+\paragraph{解答}
+$\bigl(\nabla\psi(y)\bigr)_i=\ln y_i+1$ より，
+\[
+\begin{aligned}
+B_\psi(x,y)
+&=\sum_{i=1}^n\bigl(x_i\ln x_i-y_i\ln y_i-(\ln y_i+1)(x_i-y_i)\bigr)\\
+&=\sum_{i=1}^n x_i\left(\ln\frac{x_i}{y_i}-1+\frac{y_i}{x_i}\right).
+\end{aligned}
+\]
+ここで，$\alpha>0$ に対して $g(\alpha)=\ln\alpha+\alpha^{-1}-1$ とおくと，
+\[
+g'(\alpha)=\frac{\alpha-1}{\alpha^2}
+\]
+である。したがって，$g$ は $(0,1)$ で減少し，$(1,\infty)$ で増加するので，$g(\alpha)\ge g(1)=0$ である。各 $x_i>0$ だから，$\sum_{i=1}^n x_i g(x_i/y_i)\ge 0$，すなわち $B_\psi(x,y)\ge 0$ を得る。等号は $x=y$ のときに限る。
+
+\section*{(ii)}
+問題 $\mathrm{P}(t)$ のカルーシュ・キューン・タッカー条件（Karush-Kuhn-Tucker 条件）を書け。
+
+\paragraph{解答}
+等式制約に対する乗数を $\lambda\in\mathbb{R}$，不等式制約 $-x_i\le 0$ に対する乗数を $\mu_i$ とする。ラグランジュ関数は
+\[
+L(x,\lambda,\mu)=tc^\top x+B_\psi(x,y)
++\lambda\left(\sum_{i=1}^n x_i-1\right)-\sum_{i=1}^n\mu_i x_i
+\]
+である。最適解は正の成分をもつので，その点で $\partial B_\psi(x,y)/\partial x_i=\ln x_i-\ln y_i$ が成り立つ。よって KKT 条件は
+\[
+\begin{cases}
+tc_i+\ln x_i-\ln y_i+\lambda-\mu_i=0 & (i=1,\ldots,n),\\
+\sum_{i=1}^n x_i=1,\quad x_i\ge 0 & (i=1,\ldots,n),\\
+\mu_i\ge 0,\quad \mu_i x_i=0 & (i=1,\ldots,n).
+\end{cases}
+\]
+なお，この勾配表示は $x_i>0$ の点で用いる。
+
+\section*{(iii)}
+$x(t)$ を求めよ。
+
+\paragraph{解答}
+$x_i(t)>0$ と相補性条件より，$\mu_i=0$ である。したがって，停留条件から
+\[
+\ln x_i(t)=\ln y_i-tc_i-\lambda,\qquad
+x_i(t)=y_i e^{-tc_i}e^{-\lambda}
+\]
+を得る。これを $\sum_{i=1}^n x_i(t)=1$ に代入すると，$e^\lambda=\sum_{j=1}^n y_j e^{-tc_j}$ となる。よって
+\[
+\boxed{x_i(t)=\frac{y_i e^{-tc_i}}{\sum_{j=1}^n y_j e^{-tc_j}}}
+\qquad(i=1,\ldots,n).
+\]
+各 $y_i>0$ なので分母は正であり，得られた成分はすべて正で総和は $1$ である。
+
+\section*{(iv)}
+ベクトル $c$ の成分 $c_1,c_2,\ldots,c_n$ に対して $c_1>c_2>\cdots>c_n$ が成り立つとする。$\displaystyle\lim_{t\to\infty}x(t)=(0,\ldots,0,1)^\top$ となることを示せ。
+
+\paragraph{解答}
+(iii) の式の分子・分母を $e^{-tc_n}$ で割ると，
+\[
+x_i(t)=\frac{y_i e^{-t(c_i-c_n)}}{y_n+\sum_{j=1}^{n-1}y_j e^{-t(c_j-c_n)}}.
+\]
+$j<n$ なら $c_j-c_n>0$ であるから，$t\to\infty$ のとき $e^{-t(c_j-c_n)}\to 0$ となる。したがって，分母は $y_n>0$ に収束する。分子は $i<n$ なら $0$ に収束し，$i=n$ なら $y_n$ に等しい。よって
+\[
+\lim_{t\to\infty}x_i(t)=
+\begin{cases}0 & (i<n),\\1 & (i=n),\end{cases}
+\qquad
+\lim_{t\to\infty}x(t)=(0,\ldots,0,1)^\top.
+\]
+\end{document}

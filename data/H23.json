@@ -1,0 +1,78 @@
+[
+  {
+    "id": "H23-i",
+    "year": "2011",
+    "common_text": "$\\mathbb{R}^n_+=\\{x\\in\\mathbb{R}^n\\mid x_i\\ge 0\\ (i=1,\\ldots,n)\\}$，$\\mathbb{R}^n_{++}=\\{x\\in\\mathbb{R}^n\\mid x_i>0\\ (i=1,\\ldots,n)\\}$ とする。関数 $\\psi:\\mathbb{R}^n_+\\to\\mathbb{R}$ を\n\\[\n\\psi(x)=\\sum_{i=1}^{n}x_i\\ln x_i\n\\]\nと定義する。ただし，$\\ln$ は自然対数を表し，$0\\ln 0=0$ とする。さらに，関数 $B_\\psi:\\mathbb{R}^n_+\\times\\mathbb{R}^n_{++}\\to\\mathbb{R}$ を次のように定義する。\n\\[\nB_\\psi(x,y)=\\psi(x)-\\psi(y)-\\nabla\\psi(y)^\\top(x-y)\n\\]\nただし，$\\top$ は転置記号である。\n\n次に，パラメータ $t\\in\\mathbb{R}$ を含む非線形計画問題 $\\mathrm{P}(t)$ を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(t)\\quad \\text{minimize}\\quad & tc^\\top x+B_\\psi(x,y)\\\\\n\\text{subject to}\\quad & \\sum_{i=1}^n x_i=1,\\\\\n& x_i\\ge 0\\quad (i=1,\\ldots,n).\n\\end{aligned}\n\\]\nここで，決定変数は $x$ であり，$c\\in\\mathbb{R}^n$ と $y\\in\\mathbb{R}^n_{++}$ は定数ベクトルである。問題 $\\mathrm{P}(t)$ には唯一の解 $x(t)$ が存在し，$x_i(t)>0\\ (i=1,\\ldots,n)$ が成り立つことが知られている。以下の問 (i)–(iv) に答えよ。",
+    "problem": "i",
+    "type": "proof",
+    "topics": [
+      "convex function",
+      "ブレグマン距離"
+    ],
+    "keywords": [
+      "自然対数",
+      "非負性"
+    ],
+    "difficulty": "2",
+    "problem_text": "任意の $x,y\\in\\mathbb{R}^n_{++}$ に対して，$B_\\psi(x,y)\\ge 0$ となることを示せ。",
+    "solution_text": "$\\bigl(\\nabla\\psi(y)\\bigr)_i=\\ln y_i+1$ より，\n\\[\n\\begin{aligned}\nB_\\psi(x,y)\n&=\\sum_{i=1}^n\\bigl(x_i\\ln x_i-y_i\\ln y_i-(\\ln y_i+1)(x_i-y_i)\\bigr)\\\\\n&=\\sum_{i=1}^n x_i\\left(\\ln\\frac{x_i}{y_i}-1+\\frac{y_i}{x_i}\\right).\n\\end{aligned}\n\\]\nここで，$\\alpha>0$ に対して $g(\\alpha)=\\ln\\alpha+\\alpha^{-1}-1$ とおくと，\n\\[\ng'(\\alpha)=\\frac{\\alpha-1}{\\alpha^2}\n\\]\nである。したがって，$g$ は $(0,1)$ で減少し，$(1,\\infty)$ で増加するので，$g(\\alpha)\\ge g(1)=0$ である。各 $x_i>0$ だから，$\\sum_{i=1}^n x_i g(x_i/y_i)\\ge 0$，すなわち $B_\\psi(x,y)\\ge 0$ を得る。等号は $x=y$ のときに限る。",
+    "latex_source": "H23.tex"
+  },
+  {
+    "id": "H23-ii",
+    "year": "2011",
+    "common_text": "$\\mathbb{R}^n_+=\\{x\\in\\mathbb{R}^n\\mid x_i\\ge 0\\ (i=1,\\ldots,n)\\}$，$\\mathbb{R}^n_{++}=\\{x\\in\\mathbb{R}^n\\mid x_i>0\\ (i=1,\\ldots,n)\\}$ とする。関数 $\\psi:\\mathbb{R}^n_+\\to\\mathbb{R}$ を\n\\[\n\\psi(x)=\\sum_{i=1}^{n}x_i\\ln x_i\n\\]\nと定義する。ただし，$\\ln$ は自然対数を表し，$0\\ln 0=0$ とする。さらに，関数 $B_\\psi:\\mathbb{R}^n_+\\times\\mathbb{R}^n_{++}\\to\\mathbb{R}$ を次のように定義する。\n\\[\nB_\\psi(x,y)=\\psi(x)-\\psi(y)-\\nabla\\psi(y)^\\top(x-y)\n\\]\nただし，$\\top$ は転置記号である。\n\n次に，パラメータ $t\\in\\mathbb{R}$ を含む非線形計画問題 $\\mathrm{P}(t)$ を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(t)\\quad \\text{minimize}\\quad & tc^\\top x+B_\\psi(x,y)\\\\\n\\text{subject to}\\quad & \\sum_{i=1}^n x_i=1,\\\\\n& x_i\\ge 0\\quad (i=1,\\ldots,n).\n\\end{aligned}\n\\]\nここで，決定変数は $x$ であり，$c\\in\\mathbb{R}^n$ と $y\\in\\mathbb{R}^n_{++}$ は定数ベクトルである。問題 $\\mathrm{P}(t)$ には唯一の解 $x(t)$ が存在し，$x_i(t)>0\\ (i=1,\\ldots,n)$ が成り立つことが知られている。以下の問 (i)–(iv) に答えよ。",
+    "problem": "ii",
+    "type": "calculation",
+    "topics": [
+      "KKT",
+      "実行可能解"
+    ],
+    "keywords": [
+      "Stationary condition",
+      "Complementary slackness"
+    ],
+    "difficulty": "2",
+    "problem_text": "問題 $\\mathrm{P}(t)$ のカルーシュ・キューン・タッカー条件（Karush-Kuhn-Tucker 条件）を書け。",
+    "solution_text": "等式制約に対する乗数を $\\lambda\\in\\mathbb{R}$，不等式制約 $-x_i\\le 0$ に対する乗数を $\\mu_i$ とする。ラグランジュ関数は\n\\[\nL(x,\\lambda,\\mu)=tc^\\top x+B_\\psi(x,y)\n+\\lambda\\left(\\sum_{i=1}^n x_i-1\\right)-\\sum_{i=1}^n\\mu_i x_i\n\\]\nである。最適解は正の成分をもつので，その点で $\\partial B_\\psi(x,y)/\\partial x_i=\\ln x_i-\\ln y_i$ が成り立つ。よって KKT 条件は\n\\[\n\\begin{cases}\ntc_i+\\ln x_i-\\ln y_i+\\lambda-\\mu_i=0 & (i=1,\\ldots,n),\\\\\n\\sum_{i=1}^n x_i=1,\\quad x_i\\ge 0 & (i=1,\\ldots,n),\\\\\n\\mu_i\\ge 0,\\quad \\mu_i x_i=0 & (i=1,\\ldots,n).\n\\end{cases}\n\\]\nなお，この勾配表示は $x_i>0$ の点で用いる。",
+    "latex_source": "H23.tex"
+  },
+  {
+    "id": "H23-iii",
+    "year": "2011",
+    "common_text": "$\\mathbb{R}^n_+=\\{x\\in\\mathbb{R}^n\\mid x_i\\ge 0\\ (i=1,\\ldots,n)\\}$，$\\mathbb{R}^n_{++}=\\{x\\in\\mathbb{R}^n\\mid x_i>0\\ (i=1,\\ldots,n)\\}$ とする。関数 $\\psi:\\mathbb{R}^n_+\\to\\mathbb{R}$ を\n\\[\n\\psi(x)=\\sum_{i=1}^{n}x_i\\ln x_i\n\\]\nと定義する。ただし，$\\ln$ は自然対数を表し，$0\\ln 0=0$ とする。さらに，関数 $B_\\psi:\\mathbb{R}^n_+\\times\\mathbb{R}^n_{++}\\to\\mathbb{R}$ を次のように定義する。\n\\[\nB_\\psi(x,y)=\\psi(x)-\\psi(y)-\\nabla\\psi(y)^\\top(x-y)\n\\]\nただし，$\\top$ は転置記号である。\n\n次に，パラメータ $t\\in\\mathbb{R}$ を含む非線形計画問題 $\\mathrm{P}(t)$ を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(t)\\quad \\text{minimize}\\quad & tc^\\top x+B_\\psi(x,y)\\\\\n\\text{subject to}\\quad & \\sum_{i=1}^n x_i=1,\\\\\n& x_i\\ge 0\\quad (i=1,\\ldots,n).\n\\end{aligned}\n\\]\nここで，決定変数は $x$ であり，$c\\in\\mathbb{R}^n$ と $y\\in\\mathbb{R}^n_{++}$ は定数ベクトルである。問題 $\\mathrm{P}(t)$ には唯一の解 $x(t)$ が存在し，$x_i(t)>0\\ (i=1,\\ldots,n)$ が成り立つことが知られている。以下の問 (i)–(iv) に答えよ。",
+    "problem": "iii",
+    "type": "calculation",
+    "topics": [
+      "KKT",
+      "最適解を求める"
+    ],
+    "keywords": [
+      "Complementary slackness",
+      "正規化"
+    ],
+    "difficulty": "3",
+    "problem_text": "$x(t)$ を求めよ。",
+    "solution_text": "$x_i(t)>0$ と相補性条件より，$\\mu_i=0$ である。したがって，停留条件から\n\\[\n\\ln x_i(t)=\\ln y_i-tc_i-\\lambda,\\qquad\nx_i(t)=y_i e^{-tc_i}e^{-\\lambda}\n\\]\nを得る。これを $\\sum_{i=1}^n x_i(t)=1$ に代入すると，$e^\\lambda=\\sum_{j=1}^n y_j e^{-tc_j}$ となる。よって\n\\[\n\\boxed{x_i(t)=\\frac{y_i e^{-tc_i}}{\\sum_{j=1}^n y_j e^{-tc_j}}}\n\\qquad(i=1,\\ldots,n).\n\\]\n各 $y_i>0$ なので分母は正であり，得られた成分はすべて正で総和は $1$ である。",
+    "latex_source": "H23.tex"
+  },
+  {
+    "id": "H23-iv",
+    "year": "2011",
+    "common_text": "$\\mathbb{R}^n_+=\\{x\\in\\mathbb{R}^n\\mid x_i\\ge 0\\ (i=1,\\ldots,n)\\}$，$\\mathbb{R}^n_{++}=\\{x\\in\\mathbb{R}^n\\mid x_i>0\\ (i=1,\\ldots,n)\\}$ とする。関数 $\\psi:\\mathbb{R}^n_+\\to\\mathbb{R}$ を\n\\[\n\\psi(x)=\\sum_{i=1}^{n}x_i\\ln x_i\n\\]\nと定義する。ただし，$\\ln$ は自然対数を表し，$0\\ln 0=0$ とする。さらに，関数 $B_\\psi:\\mathbb{R}^n_+\\times\\mathbb{R}^n_{++}\\to\\mathbb{R}$ を次のように定義する。\n\\[\nB_\\psi(x,y)=\\psi(x)-\\psi(y)-\\nabla\\psi(y)^\\top(x-y)\n\\]\nただし，$\\top$ は転置記号である。\n\n次に，パラメータ $t\\in\\mathbb{R}$ を含む非線形計画問題 $\\mathrm{P}(t)$ を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(t)\\quad \\text{minimize}\\quad & tc^\\top x+B_\\psi(x,y)\\\\\n\\text{subject to}\\quad & \\sum_{i=1}^n x_i=1,\\\\\n& x_i\\ge 0\\quad (i=1,\\ldots,n).\n\\end{aligned}\n\\]\nここで，決定変数は $x$ であり，$c\\in\\mathbb{R}^n$ と $y\\in\\mathbb{R}^n_{++}$ は定数ベクトルである。問題 $\\mathrm{P}(t)$ には唯一の解 $x(t)$ が存在し，$x_i(t)>0\\ (i=1,\\ldots,n)$ が成り立つことが知られている。以下の問 (i)–(iv) に答えよ。",
+    "problem": "iv",
+    "type": "proof",
+    "topics": [
+      "極限",
+      "最適解を求める"
+    ],
+    "keywords": [
+      "指数関数",
+      "成分ごとの収束"
+    ],
+    "difficulty": "2",
+    "problem_text": "ベクトル $c$ の成分 $c_1,c_2,\\ldots,c_n$ に対して $c_1>c_2>\\cdots>c_n$ が成り立つとする。$\\displaystyle\\lim_{t\\to\\infty}x(t)=(0,\\ldots,0,1)^\\top$ となることを示せ。",
+    "solution_text": "(iii) の式の分子・分母を $e^{-tc_n}$ で割ると，\n\\[\nx_i(t)=\\frac{y_i e^{-t(c_i-c_n)}}{y_n+\\sum_{j=1}^{n-1}y_j e^{-t(c_j-c_n)}}.\n\\]\n$j<n$ なら $c_j-c_n>0$ であるから，$t\\to\\infty$ のとき $e^{-t(c_j-c_n)}\\to 0$ となる。したがって，分母は $y_n>0$ に収束する。分子は $i<n$ なら $0$ に収束し，$i=n$ なら $y_n$ に等しい。よって\n\\[\n\\lim_{t\\to\\infty}x_i(t)=\n\\begin{cases}0 & (i<n),\\\\1 & (i=n),\\end{cases}\n\\qquad\n\\lim_{t\\to\\infty}x(t)=(0,\\ldots,0,1)^\\top.\n\\]",
+    "latex_source": "H23.tex"
+  }
+]
