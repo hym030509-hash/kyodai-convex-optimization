@@ -9,205 +9,350 @@
   <link rel="stylesheet" href="/static/style.css">
 
   <style>
-    main {
-      max-width: 1000px;
-      margin: 40px auto;
-      padding: 0 20px;
+    .archive-page {
+      --archive-ink: #17243a;
+      --archive-muted: #46566c;
+      --archive-line: #d4dfeb;
+      --archive-link: #174d94;
+      --archive-tint: #edf4ff;
+      background: #f4f7fb;
+      color: var(--archive-ink);
     }
 
-    h1 {
-      margin: 0 0 18px;
+    .archive-page *, .archive-page *::before, .archive-page *::after { box-sizing: border-box; }
+    .archive-page a:focus-visible, .archive-page input:focus-visible,
+    .archive-page select:focus-visible, .archive-page button:focus-visible {
+      outline: 3px solid #164d93;
+      outline-offset: 3px;
     }
-
-    .toolbar {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    .archive-page [hidden] { display: none !important; }
+    .archive-page .skip-link {
+      position: absolute;
+      z-index: 5;
+      top: 8px;
+      left: 8px;
+      transform: translateY(-200%);
+      padding: 10px 14px;
+      color: var(--archive-link);
+      background: #fff;
+      border: 2px solid currentColor;
+      border-radius: 6px;
     }
+    .archive-page .skip-link:focus { transform: none; }
 
-    .search {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      font-size: 16px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      margin-bottom: 12px;
-    }
-
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: white;
-      font-size: 14px;
-    }
-
-    .summary {
-      color: #64748b;
-      font-size: 14px;
-      margin: 0 0 14px;
-    }
-
-    .card {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 22px;
-    }
-
-    .card a {
-      color: #1d4ed8;
-      text-decoration: none;
-    }
-
-    .meta-row {
+    .archive-page .site-header {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      color: #475569;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 24px;
+      padding: 10px max(16px, calc((100vw - 1060px) / 2));
+      box-shadow: none;
+      border-bottom: 1px solid var(--archive-line);
+    }
+    .archive-page .site-logo {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: clamp(16px, 3vw, 20px);
+      white-space: normal;
+      font-weight: 750;
+      color: var(--archive-link);
+      text-decoration: none;
+    }
+    .archive-page .site-nav {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    .archive-page .site-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      color: var(--archive-muted);
+      text-decoration: none;
       font-size: 14px;
-      margin-bottom: 8px;
+      font-weight: 650;
+    }
+    .archive-page .site-nav a:hover,
+    .archive-page .site-nav a[aria-current="page"] {
+      background: var(--archive-tint);
+      color: var(--archive-link);
     }
 
-    .tag {
-      display: inline-block;
-      background: #e8f0fe;
-      color: #174ea6;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-right: 6px;
-      margin-top: 4px;
-      font-size: 14px;
+    .archive-main {
+      width: min(100%, 1088px);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 54px) clamp(14px, 4vw, 30px) 60px;
     }
-
-    .tag.skill {
-      background: #ecfdf5;
-      color: #047857;
+    .archive-head {
+      padding-bottom: clamp(17px, 4vw, 25px);
+      margin-bottom: clamp(16px, 4vw, 24px);
+      border-bottom: 1px solid var(--archive-line);
     }
-
-    .empty {
-      background: white;
-      border: 1px dashed #cbd5e1;
-      border-radius: 8px;
-      padding: 28px;
-      text-align: center;
-      color: #64748b;
+    .archive-kicker {
+      color: var(--archive-link);
+      margin: 0 0 7px;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .05em;
     }
-
-    .archive-links, .question-jump { display: flex; flex-wrap: wrap; gap: 10px; }
+    .archive-head h1 {
+      margin: 0;
+      color: var(--archive-ink);
+      font-size: clamp(29px, 5vw, 46px);
+      line-height: 1.25;
+      letter-spacing: .02em;
+    }
+    .archive-intro {
+      margin: 9px 0 0;
+      color: var(--archive-muted);
+      line-height: 1.7;
+    }
+    .archive-links, .question-jump {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .archive-links { margin-top: 15px; }
     .archive-links:empty { display: none; }
-    .archive-links a, .question-jump a { color: #1d4ed8; padding: 7px 4px; }
-    .archive-intro { color: #475569; margin-top: 0; }
+    .archive-links a, .question-jump a, .detail-link {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--archive-line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--archive-link);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+    .archive-links a:hover, .question-jump a:hover, .detail-link:hover {
+      border-color: #8aa7cc;
+      background: var(--archive-tint);
+    }
+    .archive-links a[aria-current="page"] {
+      background: var(--archive-link);
+      border-color: var(--archive-link);
+      color: #fff;
+    }
+    .archive-links .back-link { margin-right: 2px; }
+
+    .archive-main .toolbar,
+    .archive-main .card,
+    .archive-main .empty {
+      background: #fff;
+      border: 1px solid var(--archive-line);
+      border-radius: 13px;
+    }
+    .archive-main .toolbar {
+      padding: clamp(13px, 4vw, 20px);
+      margin-bottom: 19px;
+    }
+    .archive-main label { display: block; min-width: 0; }
+    .filter-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--archive-muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .archive-main .search, .archive-main select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid #8e9fb4;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--archive-ink);
+      font: inherit;
+      font-size: 16px;
+    }
+    .archive-main input::placeholder { color: var(--archive-muted); opacity: 1; }
+    .archive-main .filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      margin-top: 13px;
+    }
+    .archive-main .summary {
+      min-height: 1.5em;
+      color: var(--archive-muted);
+      font-size: 14px;
+      margin: 0 0 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .archive-main .summary:empty { display: none; }
+    .archive-main .card {
+      padding: clamp(13px, 3.5vw, 24px);
+      margin: 0 0 13px;
+    }
+    .archive-main .card h2 {
+      margin: 0 0 9px;
+      font-size: clamp(18px, 3vw, 23px);
+      line-height: 1.35;
+    }
+    .archive-main .card h2 a { color: var(--archive-link); text-underline-offset: 3px; }
+    .archive-main .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 13px;
+      margin: 0 0 7px;
+      color: var(--archive-muted);
+      font-size: 14px;
+    }
+    .archive-main .tag {
+      display: inline-block;
+      background: var(--archive-tint);
+      color: #204b7e;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin: 4px 5px 0 0;
+      font-size: 13px;
+    }
+    .archive-main .tag.skill { background: #ecf6f1; color: #15523f; }
+    .archive-main .empty {
+      padding: clamp(16px, 4vw, 24px);
+      margin: 0;
+      color: var(--archive-muted);
+      text-align: center;
+      line-height: 1.65;
+    }
+
     .year-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       list-style: none;
-      margin: 0;
       padding: 0;
+      margin: 0;
     }
-    .year-card, .question-jump a {
-      display: block;
-      background: white;
-      border: 1px solid #cbd5e1;
+    .year-grid li { min-width: 0; }
+    .year-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "era arrow" "year arrow" "amount arrow";
+      gap: 4px 6px;
+      align-items: center;
+      min-width: 0;
+      height: 100%;
+      min-height: 106px;
+      padding: clamp(12px, 3vw, 17px);
+      border: 1px solid var(--archive-line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--archive-ink);
+      text-decoration: none;
+    }
+    .year-card:hover { background: var(--archive-tint); border-color: #8aa7cc; }
+    .year-card .year-era { grid-area: era; color: var(--archive-muted); font-size: 12px; }
+    .year-card .year-label { grid-area: year; font-size: clamp(19px, 4vw, 27px); line-height: 1.2; }
+    .year-card .year-count { grid-area: amount; color: var(--archive-muted); font-size: 13px; }
+    .year-card .year-arrow { grid-area: arrow; color: var(--archive-link); font-size: 20px; }
+    .question-jump {
+      margin: 0 0 15px;
+      padding: 9px 11px;
+      background: #eaf0f8;
+      border-radius: 10px;
+    }
+    .question-jump-title { color: var(--archive-muted); font-size: 13px; margin-right: 4px; }
+    .year-question, .year-context { min-width: 0; }
+    .archive-main .year-context { border-left: 4px solid #759acb; background: #fdfefe; }
+    .year-question { scroll-margin-top: 12px; }
+    .archive-main .year-question:target { border-color: #376da8; }
+    .year-question h3 {
+      margin: 13px 0 5px;
+      color: var(--archive-ink);
+      font-size: 15px;
+    }
+    .year-question .solution-block {
+      margin-top: 16px;
+      padding: 11px clamp(9px, 3vw, 17px) 13px;
+      background: #f1f6fc;
       border-radius: 8px;
     }
-    .year-card { padding: 18px; text-decoration: none; color: #1d4ed8; }
-    .year-card strong { display: block; font-size: 22px; }
-    .year-card span { display: block; margin-top: 4px; color: #475569; }
-    .year-card:hover, .question-jump a:hover { background: #eff6ff; }
-    .question-jump { margin: 12px 0 20px; }
-    .question-jump a { padding: 8px 12px; }
-    .year-question, .year-context { min-width: 0; }
-    .year-question { scroll-margin-top: 12px; }
-    .year-question h3 { margin-bottom: 6px; }
+    .year-question .solution-block h3 { margin: 0 0 5px; color: var(--archive-link); }
     .year-math {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      line-height: 1.8;
+      line-height: 1.9;
       min-width: 0;
     }
     .year-math mjx-container[display="true"] {
       max-width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
-      padding-bottom: 3px;
+      padding-bottom: 5px;
     }
-    .detail-link { display: inline-block; margin-top: 14px; }
+    .detail-link { margin-top: 13px; justify-content: flex-start; }
 
-    @media (max-width: 760px) {
-      main {
-        margin: 24px auto;
-        padding: 0 16px;
-      }
-
-      .filters {
-        grid-template-columns: 1fr 1fr;
-      }
+    @media (min-width: 520px) {
+      .year-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 740px) {
+      .archive-main .filters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .year-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    }
+    @media (max-width: 380px) {
+      .archive-page .site-header { gap: 2px; }
+      .archive-page .site-nav a { font-size: 13px; padding-left: 6px; padding-right: 6px; }
     }
   </style>
 </head>
 
-<body>
-
+<body class="archive-page">
+<a class="skip-link" href="#archive-main">本文へ移動</a>
 <header class="site-header">
-  <div class="site-logo">京大最適化学習サイト</div>
-
-  <div class="site-nav">
+  <a class="site-logo" href="/">京大最適化学習サイト</a>
+  <nav class="site-nav" aria-label="メインナビゲーション">
     <a href="/">ホーム</a>
-    <a href="/problems-page">過去問一覧</a>
+    <a href="/problems-page" aria-current="page">過去問一覧</a>
     <a href="/knowledge">基礎知識</a>
     <a href="/mypage">マイページ</a>
     <a href="/logout">ログアウト</a>
-
-  </div>
+  </nav>
 </header>
 
-<main>
-  <nav id="archive-links" class="archive-links" aria-label="過去問の表示方法"></nav>
-  <h1 id="archive-title">過去問一覧</h1>
-  <p id="archive-intro" class="archive-intro">年度を選ぶと，小問ごとの問題と解答例を確認できます。</p>
+<main id="archive-main" class="archive-main" tabindex="-1">
+  <div class="archive-head">
+    <p class="archive-kicker">京都大学大学院 数理工学・凸最適化</p>
+    <h1 id="archive-title">過去問一覧</h1>
+    <p id="archive-intro" class="archive-intro">年度を選ぶと、問題と解答例を小問順に読めます。</p>
+    <nav id="archive-links" class="archive-links" aria-label="過去問の表示方法"></nav>
+  </div>
 
   <section class="toolbar" id="search-toolbar" hidden aria-label="過去問検索">
-    <input id="search" class="search" placeholder="KKT，ヘッセ行列，H29 などで検索">
+    <label><span class="filter-label">キーワード</span>
+      <input type="search" id="search" class="search" placeholder="例：KKT、ヘッセ行列、H29">
+    </label>
 
     <div class="filters">
-      <select id="yearFilter"></select>
-      <select id="typeFilter"></select>
-      <select id="topicFilter"></select>
-      <select id="difficultyFilter"></select>
-
-      <select id="sort">
-        <option value="">並び替えなし</option>
-        <option value="year-asc">年度：古い順</option>
-        <option value="year-desc">年度：新しい順</option>
-        <option value="difficulty-asc">難易度：低い順</option>
-        <option value="difficulty-desc">難易度：高い順</option>
-      </select>
+      <label><span class="filter-label">年度</span><select id="yearFilter"></select></label>
+      <label><span class="filter-label">問題形式</span><select id="typeFilter"></select></label>
+      <label><span class="filter-label">分野</span><select id="topicFilter"></select></label>
+      <label><span class="filter-label">難易度</span><select id="difficultyFilter"></select></label>
+      <label><span class="filter-label">並び順</span>
+        <select id="sort">
+          <option value="">並び替えなし</option>
+          <option value="year-asc">年度：古い順</option>
+          <option value="year-desc">年度：新しい順</option>
+          <option value="difficulty-asc">難易度：低い順</option>
+          <option value="difficulty-desc">難易度：高い順</option>
+        </select>
+      </label>
     </div>
   </section>
 
-  <p id="summary" class="summary"></p>
-
-  <div id="container"><p>読み込み中…</p></div>
+  <p id="summary" class="summary" role="status" aria-live="polite"></p>
+  <div id="container" aria-busy="true"><p class="empty">問題を読み込み中です…</p></div>
 </main>
 
 <script>
@@ -218,12 +363,12 @@ const searchView = selectedYear === null && params.get("view") === "all";
 
 const messages = {
     allYears: "すべての年度",
-    allTypes: "すべての題型",
-    allTopics: "すべての知識点",
-    allDifficulties: "すべての難度",
+    allTypes: "すべての問題形式",
+    allTopics: "すべての分野",
+    allDifficulties: "すべての難易度",
     year: "年度",
-    type: "題型",
-    difficulty: "難度",
+    type: "形式",
+    difficulty: "難易度",
     empty: "条件に合う問題がありません。",
     count: (shown, total) => `${total}問中 ${shown}問を表示`
 };
@@ -238,6 +383,7 @@ const labels = {
     "Stationary condition": "停留条件",
     "Complementary slackness": "相補性条件",
     "Hessian matrix": "ヘッセ行列",
+    Hessian: "ヘッセ行列",
     "negative definite": "負定値",
     "positive definite": "正定値",
     stationarity: "停留条件",
@@ -249,18 +395,28 @@ const labels = {
     global_optimality: "大域的最適性"
 };
 
-fetch("/problems")
-  .then(response => {
+const catalog = document.getElementById("container");
+
+async function loadArchive() {
+  try {
+    const response = await fetch("/problems", {cache: "no-store"});
+    const redirectedToLogin = response.redirected && new URL(response.url, location.origin).pathname === "/login";
+    if (response.status === 401 || redirectedToLogin) {
+      const next = location.pathname + location.search + location.hash;
+      location.replace("/login?next=" + encodeURIComponent(next));
+      return;
+    }
     if (!response.ok) throw new Error("Unable to load the catalog");
-    return response.json();
-  })
-  .then(data => {
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Unexpected catalog format");
     allProblems = data;
     renderArchive();
-  })
-  .catch(() => {
-    document.getElementById("container").textContent = "過去問を読み込めませんでした。ページを再読み込みしてください。";
-  });
+  } catch {
+    catalog.replaceChildren(makeElement("p", "過去問を読み込めませんでした。ページを再読み込みしてください。", "empty"));
+  } finally {
+    catalog.setAttribute("aria-busy", "false");
+  }
+}
 
 function t(key) {
   return messages[key];
@@ -373,10 +529,10 @@ function renderProblems(problems) {
   }
 
   problems.forEach(problem => {
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "card";
     card.innerHTML = `
-      <h2><a href="/problem/${escapeHtml(problem.id)}">${escapeHtml(problem.id)}</a></h2>
+      <h2><a href="/problem/${encodeURIComponent(problem.id)}">${escapeHtml(problem.id)}</a></h2>
       <div class="meta-row">
         <span><b>${t("year")}:</b> ${escapeHtml(problem.year)}</span>
         <span><b>${t("type")}:</b> ${escapeHtml(label(problem.type))}</span>
@@ -410,7 +566,7 @@ function sortProblems(problems) {
 
 function makeElement(tag, text, className = "") {
   const element = document.createElement(tag);
-  if (text) element.textContent = text;
+  if (text !== undefined && text !== null) element.textContent = text;
   if (className) element.className = className;
   return element;
 }
@@ -476,8 +632,11 @@ function renderArchive() {
 
   if (searchView) {
     title.textContent = "過去問検索";
-    intro.hidden = true;
-    links.append(makeLink("/problems-page", "年度一覧へ戻る"));
+    document.title = `${title.textContent} | 京大最適化学習サイト`;
+    intro.textContent = "キーワードや分野から小問を探せます。";
+    const current = makeLink("/problems-page?view=all", "小問検索");
+    current.setAttribute("aria-current", "page");
+    links.append(makeLink("/problems-page", "年度別"), current);
     document.getElementById("search-toolbar").hidden = false;
     populateFilters();
     applyFilters();
@@ -492,15 +651,25 @@ function renderArchive() {
     years.get(year).push(p);
   }
 
-  links.append(makeLink("/problems-page?view=all", "すべての小問を検索"));
+  const searchLink = makeLink("/problems-page?view=all", "小問検索");
   if (selectedYear === null) {
+    const current = makeLink("/problems-page", "年度別");
+    current.setAttribute("aria-current", "page");
+    links.append(current, searchLink);
+    if (years.size === 0) {
+      root.append(makeElement("p", "掲載中の過去問はありません。", "empty"));
+      return;
+    }
     const grid = makeElement("ul", "", "year-grid");
     for (const year of [...years.keys()].sort((a, b) => Number(b) - Number(a))) {
       const item = makeElement("li");
       const link = makeLink(yearHref(year), "", "year-card");
       const era = historicalYear(year);
-      link.append(makeElement("strong", `${year}年度`),
-        makeElement("span", [era, `${years.get(year).length}小問`].filter(Boolean).join(" · ")));
+      const arrow = makeElement("span", "›", "year-arrow");
+      arrow.setAttribute("aria-hidden", "true");
+      if (era) link.append(makeElement("span", era, "year-era"));
+      link.append(makeElement("strong", `${year}年度`, "year-label"),
+        makeElement("span", `${years.get(year).length}小問`, "year-count"), arrow);
       item.append(link);
       grid.append(item);
     }
@@ -509,7 +678,7 @@ function renderArchive() {
     return;
   }
 
-  links.prepend(makeLink("/problems-page", "年度一覧へ戻る"));
+  links.append(makeLink("/problems-page", "← 年度一覧へ戻る", "back-link"), searchLink);
   if (!years.has(selectedYear)) {
     title.textContent = "年度が見つかりません";
     intro.textContent = "年度一覧から選び直してください。";
@@ -522,6 +691,7 @@ function renderArchive() {
   intro.textContent = [historicalYear(selectedYear), `${questions.length}小問`].filter(Boolean).join(" · ");
   const jump = makeElement("nav", "", "question-jump");
   jump.setAttribute("aria-label", "小問へ移動");
+  jump.append(makeElement("strong", "小問へ移動", "question-jump-title"));
   for (const p of questions) jump.append(makeLink("#" + encodeURIComponent(p.id), p.id));
   root.append(jump);
 
@@ -529,6 +699,7 @@ function renderArchive() {
   for (const p of questions) {
     const article = makeElement("article", "", "card year-question");
     article.id = p.id;
+    article.tabIndex = -1;
     if (p.common_text && p.common_text !== previousCommon) {
       const context = makeElement("section", "", "card year-context");
       context.append(makeElement("h2", "共通文"),
@@ -536,9 +707,11 @@ function renderArchive() {
       root.append(context);
       previousCommon = p.common_text;
     }
+    const solution = makeElement("div", "", "solution-block");
+    solution.append(makeElement("h3", "解答例"), makeElement("div", p.solution_text, "year-math"));
     article.append(makeElement("h2", p.id),
       makeElement("h3", "問題"), makeElement("div", p.problem_text, "year-math"),
-      makeElement("h3", "解答例"), makeElement("div", p.solution_text, "year-math"),
+      solution,
       makeLink("/problem/" + encodeURIComponent(p.id), "個別ページ（解答済み・錯題本）", "detail-link"));
     root.append(article);
   }
@@ -548,6 +721,8 @@ function renderArchive() {
 ["search", "yearFilter", "typeFilter", "topicFilter", "difficultyFilter", "sort"].forEach(id => {
   document.getElementById(id).addEventListener("input", applyFilters);
 });
+
+loadArchive();
 </script>
 </body>
 </html>
