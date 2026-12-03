@@ -1,0 +1,98 @@
+[
+  {
+    "id": "H24-i",
+    "year": "2012",
+    "common_text": "つぎの凸2次計画問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}:\\quad \\text{Minimize}\\quad & \\frac12 x^\\top Ax\\\\\n\\text{subject to}\\quad & a^\\top x=b.\n\\end{aligned}\n\\]\nただし，$A$ は $n\\times n$ 正定値対称行列，$a$ は $0$ でない $n$ 次元ベクトル，$b$ はスカラーであり，$\\top$ はベクトルの転置を表す。この問題は唯一の最適解 $x^*$ をもつ。\n\n$\\mathbb{R}_+=\\{t\\in\\mathbb{R}\\mid t\\ge0\\}$ とする。パラメータ $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ を含むつぎの制約なし最小化問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(\\lambda,\\rho):\\quad \\text{Minimize}\\quad\n&\\frac12 x^\\top Ax+\\lambda(a^\\top x-b)\\\\\n&\\quad+\\rho(a^\\top x-b)^2\\\\\n\\text{subject to}\\quad &x\\in\\mathbb{R}^n.\n\\end{aligned}\n\\]\n任意の $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ に対して問題 $\\mathrm{P}(\\lambda,\\rho)$ は唯一の最適解 $\\bar{x}(\\lambda,\\rho)$ をもつ。\n\n以下の問いに答えよ。",
+    "problem": "i",
+    "type": "calculation",
+    "topics": [
+      "KKT",
+      "最適解を求める"
+    ],
+    "keywords": [
+      "Stationary condition",
+      "等式制約"
+    ],
+    "difficulty": "2",
+    "problem_text": "問題 $\\mathrm{P}$ のカルーシュ・キューン・タッカー（Karush-Kuhn-Tucker）条件を用いて $x^*$ を求めよ。",
+    "solution_text": "等式制約のラグランジュ乗数を $\\nu\\in\\mathbb{R}$ とする。ラグランジュ関数は $L(x,\\nu)=\\frac12x^\\top Ax+\\nu(a^\\top x-b)$ なので，KKT 条件は\n\\[\nAx+\\nu a=0,\\qquad a^\\top x=b\n\\]\nである。$A$ は正定値で可逆だから，停留条件より $x=-\\nu A^{-1}a$ である。これを制約に代入すると $-\\nu a^\\top A^{-1}a=b$ を得る。$A^{-1}$ も正定値で $a\\ne0$ なので，$d:=a^\\top A^{-1}a>0$ である。よって\n\\[\n\\nu^*=-\\frac{b}{d},\\qquad\n\\boxed{x^*=\\frac{b}{d}A^{-1}a}.\n\\]\n目的関数は凸で制約はアフィンであるから，KKT 条件を満たすこの点は大域的最適解である。",
+    "latex_source": "H24.tex"
+  },
+  {
+    "id": "H24-ii",
+    "year": "2012",
+    "common_text": "つぎの凸2次計画問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}:\\quad \\text{Minimize}\\quad & \\frac12 x^\\top Ax\\\\\n\\text{subject to}\\quad & a^\\top x=b.\n\\end{aligned}\n\\]\nただし，$A$ は $n\\times n$ 正定値対称行列，$a$ は $0$ でない $n$ 次元ベクトル，$b$ はスカラーであり，$\\top$ はベクトルの転置を表す。この問題は唯一の最適解 $x^*$ をもつ。\n\n$\\mathbb{R}_+=\\{t\\in\\mathbb{R}\\mid t\\ge0\\}$ とする。パラメータ $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ を含むつぎの制約なし最小化問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(\\lambda,\\rho):\\quad \\text{Minimize}\\quad\n&\\frac12 x^\\top Ax+\\lambda(a^\\top x-b)\\\\\n&\\quad+\\rho(a^\\top x-b)^2\\\\\n\\text{subject to}\\quad &x\\in\\mathbb{R}^n.\n\\end{aligned}\n\\]\n任意の $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ に対して問題 $\\mathrm{P}(\\lambda,\\rho)$ は唯一の最適解 $\\bar{x}(\\lambda,\\rho)$ をもつ。\n\n以下の問いに答えよ。",
+    "problem": "ii",
+    "type": "calculation",
+    "topics": [
+      "最適解を求める",
+      "convex function"
+    ],
+    "keywords": [
+      "Stationary condition",
+      "Hessian",
+      "拡張ラグランジュ関数"
+    ],
+    "difficulty": "3",
+    "problem_text": "$\\bar{x}(\\lambda,\\rho)$ を求めよ。",
+    "solution_text": "$\\mathrm{P}(\\lambda,\\rho)$ の目的関数を $F_{\\lambda,\\rho}(x)$ とおく。その勾配とヘッセ行列は\n\\[\n\\begin{aligned}\n\\nabla F_{\\lambda,\\rho}(x)\n&=Ax+\\lambda a+2\\rho(a^\\top x-b)a,\\\\\n\\nabla^2F_{\\lambda,\\rho}(x)\n&=A+2\\rho aa^\\top\n\\end{aligned}\n\\]\nである。任意の $v\\ne0$ に対して $v^\\top Av+2\\rho(a^\\top v)^2>0$ であるから，$F_{\\lambda,\\rho}$ は狭義凸であり，停留点が唯一の最適解である。\n\n停留条件より $Ax=\\bigl(2\\rho b-\\lambda-2\\rho a^\\top x\\bigr)a$ なので，$x=sA^{-1}a$ と書ける。(i) と同じく $d=a^\\top A^{-1}a>0$ とおくと，停留条件は\n\\[\n\\bigl[s(1+2\\rho d)+\\lambda-2\\rho b\\bigr]a=0\n\\]\nとなる。$a\\ne0$ かつ $1+2\\rho d>0$ より，\n\\[\n\\boxed{\\bar{x}(\\lambda,\\rho)\n=\\frac{2\\rho b-\\lambda}{1+2\\rho d}A^{-1}a}.\n\\]",
+    "latex_source": "H24.tex"
+  },
+  {
+    "id": "H24-iii",
+    "year": "2012",
+    "common_text": "つぎの凸2次計画問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}:\\quad \\text{Minimize}\\quad & \\frac12 x^\\top Ax\\\\\n\\text{subject to}\\quad & a^\\top x=b.\n\\end{aligned}\n\\]\nただし，$A$ は $n\\times n$ 正定値対称行列，$a$ は $0$ でない $n$ 次元ベクトル，$b$ はスカラーであり，$\\top$ はベクトルの転置を表す。この問題は唯一の最適解 $x^*$ をもつ。\n\n$\\mathbb{R}_+=\\{t\\in\\mathbb{R}\\mid t\\ge0\\}$ とする。パラメータ $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ を含むつぎの制約なし最小化問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(\\lambda,\\rho):\\quad \\text{Minimize}\\quad\n&\\frac12 x^\\top Ax+\\lambda(a^\\top x-b)\\\\\n&\\quad+\\rho(a^\\top x-b)^2\\\\\n\\text{subject to}\\quad &x\\in\\mathbb{R}^n.\n\\end{aligned}\n\\]\n任意の $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ に対して問題 $\\mathrm{P}(\\lambda,\\rho)$ は唯一の最適解 $\\bar{x}(\\lambda,\\rho)$ をもつ。\n\n以下の問いに答えよ。",
+    "problem": "iii",
+    "type": "proof",
+    "topics": [
+      "KKT",
+      "大域的最適解"
+    ],
+    "keywords": [
+      "ラグランジュ乗数",
+      "拡張ラグランジュ関数"
+    ],
+    "difficulty": "2",
+    "problem_text": "パラメータ $\\lambda^*\\in\\mathbb{R}$ は $Ax^*+\\lambda^*a=0$ を満たすとする。このとき任意の $\\rho\\in\\mathbb{R}_+$ に対して $\\bar{x}(\\lambda^*,\\rho)=x^*$ となることを示せ。",
+    "solution_text": "(i) より $x^*=(b/d)A^{-1}a$ である。これを $Ax^*+\\lambda^*a=0$ に代入すると，$(b/d+\\lambda^*)a=0$ となる。$a\\ne0$ より $\\lambda^*=-b/d$ を得る。したがって，(ii) の式に代入すれば，任意の $\\rho\\ge0$ に対して\n\\[\n\\begin{aligned}\n\\bar{x}(\\lambda^*,\\rho)\n&=\\frac{2\\rho b+b/d}{1+2\\rho d}A^{-1}a\\\\\n&=\\frac{b}{d}A^{-1}a=x^*\n\\end{aligned}\n\\]\nが成り立つ。",
+    "latex_source": "H24.tex"
+  },
+  {
+    "id": "H24-iv",
+    "year": "2012",
+    "common_text": "つぎの凸2次計画問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}:\\quad \\text{Minimize}\\quad & \\frac12 x^\\top Ax\\\\\n\\text{subject to}\\quad & a^\\top x=b.\n\\end{aligned}\n\\]\nただし，$A$ は $n\\times n$ 正定値対称行列，$a$ は $0$ でない $n$ 次元ベクトル，$b$ はスカラーであり，$\\top$ はベクトルの転置を表す。この問題は唯一の最適解 $x^*$ をもつ。\n\n$\\mathbb{R}_+=\\{t\\in\\mathbb{R}\\mid t\\ge0\\}$ とする。パラメータ $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ を含むつぎの制約なし最小化問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(\\lambda,\\rho):\\quad \\text{Minimize}\\quad\n&\\frac12 x^\\top Ax+\\lambda(a^\\top x-b)\\\\\n&\\quad+\\rho(a^\\top x-b)^2\\\\\n\\text{subject to}\\quad &x\\in\\mathbb{R}^n.\n\\end{aligned}\n\\]\n任意の $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ に対して問題 $\\mathrm{P}(\\lambda,\\rho)$ は唯一の最適解 $\\bar{x}(\\lambda,\\rho)$ をもつ。\n\n以下の問いに答えよ。",
+    "problem": "iv",
+    "type": "proof",
+    "topics": [
+      "実行可能解",
+      "大域的最適解"
+    ],
+    "keywords": [
+      "目的関数値の比較",
+      "拡張ラグランジュ関数"
+    ],
+    "difficulty": "2",
+    "problem_text": "任意の $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ に対して，次の不等式が成り立つことを示せ。\n\\[\n\\begin{aligned}\n\\frac12(x^*)^\\top Ax^*\n&\\ge\\frac12\\bar{x}(\\lambda,\\rho)^\\top A\\bar{x}(\\lambda,\\rho)\\\\\n&\\quad+\\lambda\\bigl(a^\\top\\bar{x}(\\lambda,\\rho)-b\\bigr)\\\\\n&\\quad+\\rho\\bigl(a^\\top\\bar{x}(\\lambda,\\rho)-b\\bigr)^2.\n\\end{aligned}\n\\]",
+    "solution_text": "$\\bar{x}(\\lambda,\\rho)$ は $\\mathrm{P}(\\lambda,\\rho)$ の大域的最適解であり，$x^*\\in\\mathbb{R}^n$ も同問題の実行可能解である。ゆえに，(ii) で定義した目的関数を用いると\n\\[\nF_{\\lambda,\\rho}(\\bar{x}(\\lambda,\\rho))\n\\le F_{\\lambda,\\rho}(x^*)\n\\]\nが成り立つ。一方，$a^\\top x^*=b$ より，$F_{\\lambda,\\rho}(x^*)=\\frac12(x^*)^\\top Ax^*$ である。左辺を定義どおりに展開すれば，求める不等式を得る。",
+    "latex_source": "H24.tex"
+  },
+  {
+    "id": "H24-v",
+    "year": "2012",
+    "common_text": "つぎの凸2次計画問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}:\\quad \\text{Minimize}\\quad & \\frac12 x^\\top Ax\\\\\n\\text{subject to}\\quad & a^\\top x=b.\n\\end{aligned}\n\\]\nただし，$A$ は $n\\times n$ 正定値対称行列，$a$ は $0$ でない $n$ 次元ベクトル，$b$ はスカラーであり，$\\top$ はベクトルの転置を表す。この問題は唯一の最適解 $x^*$ をもつ。\n\n$\\mathbb{R}_+=\\{t\\in\\mathbb{R}\\mid t\\ge0\\}$ とする。パラメータ $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ を含むつぎの制約なし最小化問題を考える。\n\\[\n\\begin{aligned}\n\\mathrm{P}(\\lambda,\\rho):\\quad \\text{Minimize}\\quad\n&\\frac12 x^\\top Ax+\\lambda(a^\\top x-b)\\\\\n&\\quad+\\rho(a^\\top x-b)^2\\\\\n\\text{subject to}\\quad &x\\in\\mathbb{R}^n.\n\\end{aligned}\n\\]\n任意の $\\lambda\\in\\mathbb{R}$ と $\\rho\\in\\mathbb{R}_+$ に対して問題 $\\mathrm{P}(\\lambda,\\rho)$ は唯一の最適解 $\\bar{x}(\\lambda,\\rho)$ をもつ。\n\n以下の問いに答えよ。",
+    "problem": "v",
+    "type": "proof",
+    "topics": [
+      "極限",
+      "最適解を求める"
+    ],
+    "keywords": [
+      "ペナルティ法",
+      "拡張ラグランジュ関数"
+    ],
+    "difficulty": "2",
+    "problem_text": "任意の $\\lambda\\in\\mathbb{R}$ に対して，$\\displaystyle\\lim_{\\rho\\to\\infty}\\bar{x}(\\lambda,\\rho)$ は存在することが知られている。パラメータ $\\lambda$ の値に関わらず，$\\displaystyle\\lim_{\\rho\\to\\infty}\\bar{x}(\\lambda,\\rho)=x^*$ となることを示せ。",
+    "solution_text": "$\\lambda\\in\\mathbb{R}$ を任意に固定する。(ii) の式で $\\rho>0$ とし，係数の分子と分母を $\\rho$ で割ると\n\\[\n\\bar{x}(\\lambda,\\rho)\n=\\frac{2b-\\lambda/\\rho}{1/\\rho+2d}A^{-1}a\n\\]\nとなる。$\\rho\\to\\infty$ で $\\lambda/\\rho\\to0$，$1/\\rho\\to0$ であり，$2d>0$ なので\n\\[\n\\lim_{\\rho\\to\\infty}\\bar{x}(\\lambda,\\rho)\n=\\frac{2b}{2d}A^{-1}a\n=\\frac{b}{d}A^{-1}a=x^*.\n\\]\nしたがって，極限は固定した $\\lambda$ の値に依存しない。",
+    "latex_source": "H24.tex"
+  }
+]

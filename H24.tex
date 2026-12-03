@@ -1,0 +1,120 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\IfFontExistsTF{IPAexMincho}{\setCJKmainfont{IPAexMincho}}{\setCJKmainfont{Noto Serif CJK JP}}
+\title{京都大学大学院 数理工学専攻}
+\author{凸最適化 過去問}
+\date{H24 (OR) 問3}
+\begin{document}
+\maketitle
+つぎの凸2次計画問題を考える。
+\[
+\begin{aligned}
+\mathrm{P}:\quad \text{Minimize}\quad & \frac12 x^\top Ax\\
+\text{subject to}\quad & a^\top x=b.
+\end{aligned}
+\]
+ただし，$A$ は $n\times n$ 正定値対称行列，$a$ は $0$ でない $n$ 次元ベクトル，$b$ はスカラーであり，$\top$ はベクトルの転置を表す。この問題は唯一の最適解 $x^*$ をもつ。
+
+$\mathbb{R}_+=\{t\in\mathbb{R}\mid t\ge0\}$ とする。パラメータ $\lambda\in\mathbb{R}$ と $\rho\in\mathbb{R}_+$ を含むつぎの制約なし最小化問題を考える。
+\[
+\begin{aligned}
+\mathrm{P}(\lambda,\rho):\quad \text{Minimize}\quad
+&\frac12 x^\top Ax+\lambda(a^\top x-b)\\
+&\quad+\rho(a^\top x-b)^2\\
+\text{subject to}\quad &x\in\mathbb{R}^n.
+\end{aligned}
+\]
+任意の $\lambda\in\mathbb{R}$ と $\rho\in\mathbb{R}_+$ に対して問題 $\mathrm{P}(\lambda,\rho)$ は唯一の最適解 $\bar{x}(\lambda,\rho)$ をもつ。
+
+以下の問いに答えよ。
+\section*{(i)}
+問題 $\mathrm{P}$ のカルーシュ・キューン・タッカー（Karush-Kuhn-Tucker）条件を用いて $x^*$ を求めよ。
+
+\paragraph{解答}
+等式制約のラグランジュ乗数を $\nu\in\mathbb{R}$ とする。ラグランジュ関数は $L(x,\nu)=\frac12x^\top Ax+\nu(a^\top x-b)$ なので，KKT 条件は
+\[
+Ax+\nu a=0,\qquad a^\top x=b
+\]
+である。$A$ は正定値で可逆だから，停留条件より $x=-\nu A^{-1}a$ である。これを制約に代入すると $-\nu a^\top A^{-1}a=b$ を得る。$A^{-1}$ も正定値で $a\ne0$ なので，$d:=a^\top A^{-1}a>0$ である。よって
+\[
+\nu^*=-\frac{b}{d},\qquad
+\boxed{x^*=\frac{b}{d}A^{-1}a}.
+\]
+目的関数は凸で制約はアフィンであるから，KKT 条件を満たすこの点は大域的最適解である。
+
+\section*{(ii)}
+$\bar{x}(\lambda,\rho)$ を求めよ。
+
+\paragraph{解答}
+$\mathrm{P}(\lambda,\rho)$ の目的関数を $F_{\lambda,\rho}(x)$ とおく。その勾配とヘッセ行列は
+\[
+\begin{aligned}
+\nabla F_{\lambda,\rho}(x)
+&=Ax+\lambda a+2\rho(a^\top x-b)a,\\
+\nabla^2F_{\lambda,\rho}(x)
+&=A+2\rho aa^\top
+\end{aligned}
+\]
+である。任意の $v\ne0$ に対して $v^\top Av+2\rho(a^\top v)^2>0$ であるから，$F_{\lambda,\rho}$ は狭義凸であり，停留点が唯一の最適解である。
+
+停留条件より $Ax=\bigl(2\rho b-\lambda-2\rho a^\top x\bigr)a$ なので，$x=sA^{-1}a$ と書ける。(i) と同じく $d=a^\top A^{-1}a>0$ とおくと，停留条件は
+\[
+\bigl[s(1+2\rho d)+\lambda-2\rho b\bigr]a=0
+\]
+となる。$a\ne0$ かつ $1+2\rho d>0$ より，
+\[
+\boxed{\bar{x}(\lambda,\rho)
+=\frac{2\rho b-\lambda}{1+2\rho d}A^{-1}a}.
+\]
+
+\section*{(iii)}
+パラメータ $\lambda^*\in\mathbb{R}$ は $Ax^*+\lambda^*a=0$ を満たすとする。このとき任意の $\rho\in\mathbb{R}_+$ に対して $\bar{x}(\lambda^*,\rho)=x^*$ となることを示せ。
+
+\paragraph{解答}
+(i) より $x^*=(b/d)A^{-1}a$ である。これを $Ax^*+\lambda^*a=0$ に代入すると，$(b/d+\lambda^*)a=0$ となる。$a\ne0$ より $\lambda^*=-b/d$ を得る。したがって，(ii) の式に代入すれば，任意の $\rho\ge0$ に対して
+\[
+\begin{aligned}
+\bar{x}(\lambda^*,\rho)
+&=\frac{2\rho b+b/d}{1+2\rho d}A^{-1}a\\
+&=\frac{b}{d}A^{-1}a=x^*
+\end{aligned}
+\]
+が成り立つ。
+
+\section*{(iv)}
+任意の $\lambda\in\mathbb{R}$ と $\rho\in\mathbb{R}_+$ に対して，次の不等式が成り立つことを示せ。
+\[
+\begin{aligned}
+\frac12(x^*)^\top Ax^*
+&\ge\frac12\bar{x}(\lambda,\rho)^\top A\bar{x}(\lambda,\rho)\\
+&\quad+\lambda\bigl(a^\top\bar{x}(\lambda,\rho)-b\bigr)\\
+&\quad+\rho\bigl(a^\top\bar{x}(\lambda,\rho)-b\bigr)^2.
+\end{aligned}
+\]
+
+\paragraph{解答}
+$\bar{x}(\lambda,\rho)$ は $\mathrm{P}(\lambda,\rho)$ の大域的最適解であり，$x^*\in\mathbb{R}^n$ も同問題の実行可能解である。ゆえに，(ii) で定義した目的関数を用いると
+\[
+F_{\lambda,\rho}(\bar{x}(\lambda,\rho))
+\le F_{\lambda,\rho}(x^*)
+\]
+が成り立つ。一方，$a^\top x^*=b$ より，$F_{\lambda,\rho}(x^*)=\frac12(x^*)^\top Ax^*$ である。左辺を定義どおりに展開すれば，求める不等式を得る。
+
+\section*{(v)}
+任意の $\lambda\in\mathbb{R}$ に対して，$\displaystyle\lim_{\rho\to\infty}\bar{x}(\lambda,\rho)$ は存在することが知られている。パラメータ $\lambda$ の値に関わらず，$\displaystyle\lim_{\rho\to\infty}\bar{x}(\lambda,\rho)=x^*$ となることを示せ。
+
+\paragraph{解答}
+$\lambda\in\mathbb{R}$ を任意に固定する。(ii) の式で $\rho>0$ とし，係数の分子と分母を $\rho$ で割ると
+\[
+\bar{x}(\lambda,\rho)
+=\frac{2b-\lambda/\rho}{1/\rho+2d}A^{-1}a
+\]
+となる。$\rho\to\infty$ で $\lambda/\rho\to0$，$1/\rho\to0$ であり，$2d>0$ なので
+\[
+\lim_{\rho\to\infty}\bar{x}(\lambda,\rho)
+=\frac{2b}{2d}A^{-1}a
+=\frac{b}{d}A^{-1}a=x^*.
+\]
+したがって，極限は固定した $\lambda$ の値に依存しない。
+\end{document}
