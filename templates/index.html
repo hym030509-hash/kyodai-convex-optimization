@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>京大数理工学 凸最適化過去問</title>
 
   <link rel="stylesheet" href="/static/style.css">
@@ -11,6 +12,7 @@
     main {
       max-width: 1000px;
       margin: 40px auto;
+      padding: 0 20px;
     }
 
     h1 {
@@ -110,6 +112,47 @@
       color: #64748b;
     }
 
+    .archive-links, .question-jump { display: flex; flex-wrap: wrap; gap: 10px; }
+    .archive-links:empty { display: none; }
+    .archive-links a, .question-jump a { color: #1d4ed8; padding: 7px 4px; }
+    .archive-intro { color: #475569; margin-top: 0; }
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: 12px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .year-card, .question-jump a {
+      display: block;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .year-card { padding: 18px; text-decoration: none; color: #1d4ed8; }
+    .year-card strong { display: block; font-size: 22px; }
+    .year-card span { display: block; margin-top: 4px; color: #475569; }
+    .year-card:hover, .question-jump a:hover { background: #eff6ff; }
+    .question-jump { margin: 12px 0 20px; }
+    .question-jump a { padding: 8px 12px; }
+    .year-question, .year-context { min-width: 0; }
+    .year-question { scroll-margin-top: 12px; }
+    .year-question h3 { margin-bottom: 6px; }
+    .year-math {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.8;
+      min-width: 0;
+    }
+    .year-math mjx-container[display="true"] {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 3px;
+    }
+    .detail-link { display: inline-block; margin-top: 14px; }
+
     @media (max-width: 760px) {
       main {
         margin: 24px auto;
@@ -134,14 +177,16 @@
     <a href="/knowledge">基礎知識</a>
     <a href="/mypage">マイページ</a>
     <a href="/logout">ログアウト</a>
-    <button id="languageButton" class="language-button" type="button">英語</button>
+
   </div>
 </header>
 
 <main>
-  <h1 data-i18n="title">京大数理工学 凸最適化過去問</h1>
+  <nav id="archive-links" class="archive-links" aria-label="過去問の表示方法"></nav>
+  <h1 id="archive-title">過去問一覧</h1>
+  <p id="archive-intro" class="archive-intro">年度を選ぶと，小問ごとの問題と解答例を確認できます。</p>
 
-  <section class="toolbar">
+  <section class="toolbar" id="search-toolbar" hidden aria-label="過去問検索">
     <input id="search" class="search" placeholder="KKT，ヘッセ行列，H29 などで検索">
 
     <div class="filters">
@@ -162,21 +207,16 @@
 
   <p id="summary" class="summary"></p>
 
-  <div id="container"></div>
+  <div id="container"><p>読み込み中…</p></div>
 </main>
 
 <script>
 let allProblems = [];
-let currentLanguage = localStorage.getItem("language") || "ja";
+const params = new URLSearchParams(location.search);
+const selectedYear = params.get("year");
+const searchView = selectedYear === null && params.get("view") === "all";
 
 const messages = {
-  ja: {
-    documentTitle: "京大数理工学 凸最適化過去問",
-    navHome: "ホーム",
-    navProblems: "過去問一覧",
-    languageButton: "英語",
-    title: "京大数理工学 凸最適化過去問",
-    searchPlaceholder: "KKT，ヘッセ行列，H29 などで検索",
     allYears: "すべての年度",
     allTypes: "すべての題型",
     allTopics: "すべての知識点",
@@ -186,28 +226,9 @@ const messages = {
     difficulty: "難度",
     empty: "条件に合う問題がありません。",
     count: (shown, total) => `${total}問中 ${shown}問を表示`
-  },
-  en: {
-    documentTitle: "Kyoto Mathematical Engineering Convex Optimization Archive",
-    navHome: "Home",
-    navProblems: "Problems",
-    languageButton: "Japanese",
-    title: "Kyoto Mathematical Engineering Convex Optimization Archive",
-    searchPlaceholder: "Search by KKT, Hessian, H29, and more",
-    allYears: "All years",
-    allTypes: "All problem types",
-    allTopics: "All topics",
-    allDifficulties: "All difficulty levels",
-    year: "Year",
-    type: "Type",
-    difficulty: "Difficulty",
-    empty: "No problems match the current filters.",
-    count: (shown, total) => `Showing ${shown} of ${total} problems`
-  }
 };
 
 const labels = {
-  ja: {
     proof: "証明",
     calculation: "計算",
     derivation: "導出",
@@ -226,41 +247,27 @@ const labels = {
     convexity_proof: "凸性の証明",
     feasibility_check: "実行可能性の確認",
     global_optimality: "大域的最適性"
-  },
-  en: {
-    proof: "Proof",
-    calculation: "Calculation",
-    derivation: "Derivation",
-    "実行可能解": "Feasible solution",
-    "大域的最適解": "Global optimum",
-    "最適解を求めること": "Finding an optimal solution",
-    "最適解を求める": "Finding an optimal solution",
-    "極限": "Limit",
-    "制約条件より": "Using the constraints",
-    "条件を書け": "State the conditions",
-    stationarity: "Stationarity",
-    complementary_slackness: "Complementary slackness",
-    constraint_qualification: "Constraint qualification",
-    hessian_check: "Hessian check",
-    convexity_proof: "Convexity proof",
-    feasibility_check: "Feasibility check",
-    global_optimality: "Global optimality"
-  }
 };
 
 fetch("/problems")
-  .then(response => response.json())
+  .then(response => {
+    if (!response.ok) throw new Error("Unable to load the catalog");
+    return response.json();
+  })
   .then(data => {
     allProblems = data;
-    applyLanguage();
+    renderArchive();
+  })
+  .catch(() => {
+    document.getElementById("container").textContent = "過去問を読み込めませんでした。ページを再読み込みしてください。";
   });
 
 function t(key) {
-  return messages[currentLanguage][key];
+  return messages[key];
 }
 
 function label(value) {
-  return labels[currentLanguage][value] || value;
+  return labels[value] || value;
 }
 
 function asList(value) {
@@ -287,7 +294,7 @@ function uniqueValues(field) {
   allProblems.forEach(problem => asList(problem[field]).forEach(value => {
     if (value !== null && value !== "") values.add(value);
   }));
-  return Array.from(values).sort((a, b) => String(label(a)).localeCompare(String(label(b)), currentLanguage));
+  return Array.from(values).sort((a, b) => String(label(a)).localeCompare(String(label(b)), "ja"));
 }
 
 function populateSelect(id, values, messageKey) {
@@ -381,18 +388,6 @@ function renderProblems(problems) {
   });
 }
 
-function applyLanguage() {
-  document.documentElement.lang = currentLanguage;
-  document.title = t("documentTitle");
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    element.textContent = t(element.dataset.i18n);
-  });
-  document.getElementById("languageButton").textContent = t("languageButton");
-  document.getElementById("search").placeholder = t("searchPlaceholder");
-  populateFilters();
-  renderProblems(sortProblems(getFilteredProblems()));
-}
-
 function applyFilters() {
   renderProblems(sortProblems(getFilteredProblems()));
 }
@@ -412,11 +407,143 @@ function sortProblems(problems) {
 
   return copied;
 }
-document.getElementById("languageButton").addEventListener("click", () => {
-  currentLanguage = currentLanguage === "ja" ? "en" : "ja";
-  localStorage.setItem("language", currentLanguage);
-  applyLanguage();
-});
+
+function makeElement(tag, text, className = "") {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function makeLink(href, text, className = "") {
+  const link = makeElement("a", text, className);
+  link.href = href;
+  return link;
+}
+
+function yearHref(year) {
+  return "/problems-page?year=" + encodeURIComponent(year);
+}
+
+function historicalYear(year) {
+  const y = Number(year);
+  if (y >= 2020) return `令和${y - 2018}年`;
+  if (y === 2019) return "平成31年／令和元年";
+  if (y >= 1990) return `平成${y - 1988}年`;
+  if (y === 1989) return "平成元年";
+  return "";
+}
+
+const numerals = {i:1, v:5, x:10, l:50, c:100, d:500, m:1000};
+function smallQuestionOrder(a, b) {
+  function number(p) {
+    const suffix = String(p.id).replace(/^[^-]*-/, "");
+    const roman = suffix.toLowerCase().match(/^[ivxlcdm]+(?=$|[().-])/);
+    if (!roman) return Number(suffix.match(/^\d+/)?.[0] ?? Infinity);
+    return Array.from(roman[0]).reduce((sum, c, j, cs) =>
+      sum + (numerals[c] < (numerals[cs[j + 1]] || 0) ? -1 : 1) * numerals[c], 0);
+  }
+  return number(a) - number(b) || String(a.id).localeCompare(String(b.id), "ja", {numeric:true});
+}
+
+function mountMath(root) {
+  // Pass the existing LaTeX text to MathJax as text nodes, not HTML.
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    startup: { typeset: false }
+  };
+  const script = document.createElement("script");
+  script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js";
+  script.addEventListener("load", async () => {
+    await window.MathJax.startup.promise;
+    await window.MathJax.typesetPromise([root]);
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  });
+  document.head.append(script);
+}
+
+function renderArchive() {
+  const root = document.getElementById("container");
+  const title = document.getElementById("archive-title");
+  const intro = document.getElementById("archive-intro");
+  const links = document.getElementById("archive-links");
+  const summary = document.getElementById("summary");
+  links.replaceChildren();
+  root.replaceChildren();
+
+  if (searchView) {
+    title.textContent = "過去問検索";
+    intro.hidden = true;
+    links.append(makeLink("/problems-page", "年度一覧へ戻る"));
+    document.getElementById("search-toolbar").hidden = false;
+    populateFilters();
+    applyFilters();
+    return;
+  }
+
+  const years = new Map();
+  for (const p of allProblems) {
+    const year = String(p.year);
+    if (!/^\d{4}$/.test(year)) continue;
+    if (!years.has(year)) years.set(year, []);
+    years.get(year).push(p);
+  }
+
+  links.append(makeLink("/problems-page?view=all", "すべての小問を検索"));
+  if (selectedYear === null) {
+    const grid = makeElement("ul", "", "year-grid");
+    for (const year of [...years.keys()].sort((a, b) => Number(b) - Number(a))) {
+      const item = makeElement("li");
+      const link = makeLink(yearHref(year), "", "year-card");
+      const era = historicalYear(year);
+      link.append(makeElement("strong", `${year}年度`),
+        makeElement("span", [era, `${years.get(year).length}小問`].filter(Boolean).join(" · ")));
+      item.append(link);
+      grid.append(item);
+    }
+    summary.textContent = `${years.size}年度・${allProblems.length}小問`;
+    root.append(grid);
+    return;
+  }
+
+  links.prepend(makeLink("/problems-page", "年度一覧へ戻る"));
+  if (!years.has(selectedYear)) {
+    title.textContent = "年度が見つかりません";
+    intro.textContent = "年度一覧から選び直してください。";
+    return;
+  }
+
+  const questions = [...years.get(selectedYear)].sort(smallQuestionOrder);
+  title.textContent = `${selectedYear}年度の過去問`;
+  document.title = `${title.textContent} | 京大最適化学習サイト`;
+  intro.textContent = [historicalYear(selectedYear), `${questions.length}小問`].filter(Boolean).join(" · ");
+  const jump = makeElement("nav", "", "question-jump");
+  jump.setAttribute("aria-label", "小問へ移動");
+  for (const p of questions) jump.append(makeLink("#" + encodeURIComponent(p.id), p.id));
+  root.append(jump);
+
+  let previousCommon;
+  for (const p of questions) {
+    const article = makeElement("article", "", "card year-question");
+    article.id = p.id;
+    if (p.common_text && p.common_text !== previousCommon) {
+      const context = makeElement("section", "", "card year-context");
+      context.append(makeElement("h2", "共通文"),
+        makeElement("div", p.common_text, "year-math"));
+      root.append(context);
+      previousCommon = p.common_text;
+    }
+    article.append(makeElement("h2", p.id),
+      makeElement("h3", "問題"), makeElement("div", p.problem_text, "year-math"),
+      makeElement("h3", "解答例"), makeElement("div", p.solution_text, "year-math"),
+      makeLink("/problem/" + encodeURIComponent(p.id), "個別ページ（解答済み・錯題本）", "detail-link"));
+    root.append(article);
+  }
+  mountMath(root);
+}
 
 ["search", "yearFilter", "typeFilter", "topicFilter", "difficultyFilter", "sort"].forEach(id => {
   document.getElementById(id).addEventListener("input", applyFilters);

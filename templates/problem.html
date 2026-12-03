@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>問題詳細</title>
 
   <link rel="stylesheet" href="/static/style.css">
@@ -43,20 +44,10 @@
       margin-bottom: 24px;
     }
 
-    a, .language-button {
+    a {
       color: #2563eb;
       text-decoration: none;
       font-weight: 700;
-    }
-
-    .language-button {
-      margin-left: auto;
-      background: #f8fafc;
-      border: 1px solid #dbe3ef;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font: inherit;
-      cursor: pointer;
     }
 
     h1 {
@@ -144,6 +135,12 @@
       opacity: 0.9;
     }
 
+    @media (max-width: 760px) {
+      .container { margin: 20px 12px; padding: 16px; }
+      h1 { font-size: 30px; }
+      .section { font-size: 16px; }
+    }
+
     .pager {
       display: flex;
       justify-content: space-between;
@@ -168,26 +165,19 @@
     <a href="/logout">ログアウト</a>
   </div>
 </nav>
-<body>
   <div class="container">
     <div class="topbar">
-      <a href="/problems-page" data-i18n="back">過去問一覧へ戻る</a>
-      <button id="languageButton" class="language-button" type="button">英語</button>
+      <a href="/problems-page" id="back-to-year">過去問一覧へ戻る</a>
+
     </div>
     <div id="content">読み込み中...</div>
   </div>
 
 <script>
 const path = window.location.pathname;
-const problemId = path.split("/").pop();
-let currentLanguage = localStorage.getItem("language") || "ja";
+const problemId = decodeURIComponent(path.split("/").pop());
 
 const messages = {
-  ja: {
-    documentTitle: "問題詳細",
-    back: "過去問一覧へ戻る",
-    languageButton: "英語",
-    loading: "読み込み中...",
     notFound: "問題が見つかりません",
     error: "読み込みに失敗しました",
     year: "年度",
@@ -198,36 +188,12 @@ const messages = {
     solution: "解答例",
     previous: id => `前の問題：${id}`,
     next: id => `次の問題：${id}`
-  },
-  en: {
-    documentTitle: "Problem Details",
-    back: "Back to Problem List",
-    languageButton: "日本語",
-    loading: "Loading...",
-    notFound: "Problem not found",
-    error: "Failed to load the problem",
-    year: "Year",
-    type: "Type",
-    difficulty: "Difficulty",
-    commonText: "Shared Statement",
-    problem: "Problem",
-    solution: "Sample Solution",
-    previous: id => `Previous: ${id}`,
-    next: id => `Next: ${id}`
-  }
 };
 
 const labels = {
-  ja: {
     proof: "証明",
     calculation: "計算",
     derivation: "導出"
-  },
-  en: {
-    proof: "Proof",
-    calculation: "Calculation",
-    derivation: "Derivation"
-  }
 };
 
 let allProblems = [];
@@ -244,11 +210,11 @@ fetch("/problems")
   });
 
 function t(key) {
-  return messages[currentLanguage][key];
+  return messages[key];
 }
 
 function label(value) {
-  return labels[currentLanguage][value] || value;
+  return labels[value] || value;
 }
 
 function escapeHtml(value) {
@@ -275,20 +241,7 @@ function tags(values, className = "") {
     .join("");
 }
 
-function applyStaticText() {
-  document.documentElement.lang = currentLanguage;
-  document.title = t("documentTitle");
-
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    element.textContent = t(element.dataset.i18n);
-  });
-
-  document.getElementById("languageButton").textContent = t("languageButton");
-}
-
 function renderProblem() {
-  applyStaticText();
-
   const content = document.getElementById("content");
   const index = allProblems.findIndex(p => p.id === problemId);
   const problem = allProblems[index];
@@ -297,6 +250,10 @@ function renderProblem() {
     content.innerHTML = `<h1>${t("notFound")}</h1>`;
     return;
   }
+
+  const back = document.getElementById("back-to-year");
+  back.href = "/problems-page?year=" + encodeURIComponent(problem.year);
+  back.textContent = `${problem.year}年度へ戻る`;
 
   const prev = allProblems[index - 1];
   const next = allProblems[index + 1];
@@ -339,9 +296,8 @@ function renderProblem() {
     </div>
   `;
 
-  if (window.MathJax) {
-    MathJax.typesetClear();
-    MathJax.typesetPromise([content]);
+  if (typeof window.MathJax?.typesetPromise === "function") {
+    window.MathJax.typesetPromise([content]).catch(() => {});
   }
 
   checkMistakeStatus();
@@ -457,13 +413,6 @@ function checkSolvedStatus() {
     });
 }
 
-document.getElementById("languageButton").addEventListener("click", () => {
-  currentLanguage = currentLanguage === "ja" ? "en" : "ja";
-  localStorage.setItem("language", currentLanguage);
-  renderProblem();
-});
-
-applyStaticText();
 </script>
 </body>
 </html>

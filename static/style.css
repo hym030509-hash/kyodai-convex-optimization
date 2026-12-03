@@ -52,21 +52,6 @@ body {
     color: #2563eb;
 }
 
-.language-button {
-    background: #f8fafc;
-    color: #2563eb;
-    border: 1px solid #dbe3ef;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.language-button:hover {
-    background: #eef4ff;
-}
-
 /* ===== Layout ===== */
 
 .mypage-container {
