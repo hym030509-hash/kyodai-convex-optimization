@@ -15,9 +15,11 @@
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/knowledge-study.css">
 </head>
 
-<body>
+<body class="knowledge-study">
 
 <header class="site-header">
     <div class="site-logo">京大最適化学習サイト</div>
@@ -62,7 +64,7 @@
         <h2>一次条件</h2>
 
         <p>
-            \(f\) が微分可能な凸関数であるとき、任意の \(x,y\) に対して
+            開凸集合 \(C\) 上の微分可能な関数 \(f\) が凸であるための必要十分条件は、任意の \(x,y\in C\) に対して
         </p>
 
         <p>
@@ -82,7 +84,7 @@
         <h2>二次条件</h2>
 
         <p>
-            \(f\) が二階微分可能であるとき、\(f\) が凸関数であることは
+            開凸集合 \(C\) 上で \(f\) が二階微分可能であるとき、\(f\) が凸関数であることは
         </p>
 
         <p>
@@ -105,7 +107,7 @@
             任意の異なる \(x,y\in C\) と\(\theta\in(0,1)\) に対して
         </p>
         <p>
-            \[(\theta x+(1-\theta)y)<\theta f(x)+(1-\theta)f(y)\]
+            \[f(\theta x+(1-\theta)y)<\theta f(x)+(1-\theta)f(y)\]
 
         </p>
 
@@ -126,7 +128,7 @@
 
         <p>
             凸関数を凸集合上で最小化する問題では、局所最適解が大域最適解になる。
-            そのため、凸性は最適化問題を扱いやすくする非常に重要な性質である。
+            そのため、凸性が確認できれば、局所的な候補から大域的な結論を得られる。ただし、制約集合の境界では勾配がゼロでなくても最適になり得る。
         </p>
     </section>
 
@@ -166,7 +168,7 @@ f(x)
 
 強凸関数は狭義凸関数よりさらに強い概念であり、
 
-最小解の一意性を保証する。
+最小解が存在すれば、その一意性を保証する。
 
 </p>
 
@@ -308,7 +310,8 @@ f(x)=x^3
 </p>
 
 </section>
+<section class="mypage-section kb-example" id="example"><p class="kb-label">例題・手計算</p><h2>ヘッセ行列から最小解の一意性まで</h2><p>\(f(x,y)=x^2+xy+y^2-3x\) の強凸性を判定し、\(\mathbb R^2\) 上の最小解と最小値を求めよ。</p><details><summary>ヒントを見る</summary><p>ヘッセ行列の最小固有値を調べ、\(\nabla f=0\) を解く。</p></details><details><summary>解答・解説を見る</summary><p>ヘッセ行列は対角成分が \(2\)、非対角成分が \(1\) なので、固有値は \(1,3\)。したがって \(f\) は \(1\)-強凸である。</p><div class="kb-math">\[\nabla f=(2x+y-3,\ x+2y)^\top=0
+\quad\Longrightarrow\quad (x,y)=(2,-1).\]</div><p>凸関数の一次条件により、この停留点は大域最小解である。強凸性から一意であり、代入すると \(f(2,-1)=4-2+1-6=-3\)。</p><p class="kb-take"><strong>解き方のポイント：</strong>固有値で曲率を確認し、「停留点」から「一意な大域最小解」へ進む。</p></details></section><p class="kb-back"><a href="/knowledge">← 基礎知識に戻る</a></p>
 </div>
-
 </body>
 </html>

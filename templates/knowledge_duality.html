@@ -15,9 +15,11 @@
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/knowledge-study.css">
 </head>
 
-<body>
+<body class="knowledge-study">
 
 <header class="site-header">
     <div class="site-logo">京大最適化学習サイト</div>
@@ -361,7 +363,7 @@
         </ul>
     </section>
 
+<section class="mypage-section kb-example" id="example"><p class="kb-label">例題・手計算</p><h2>同じ値を与える主・双対解で最適性を証明する</h2><p>主問題 \(\min\{2x_1+3x_2:x_1+x_2=4,\ x_1,x_2\ge0\}\) の双対問題を書き、両方を解け。</p><details><summary>ヒントを見る</summary><p>等式制約に対応する双対変数の符号は自由。変数ごとに一つずつ双対制約を書く。</p></details><details><summary>解答・解説を見る</summary><p>\(A=(1,1),\ b=4,\ c=(2,3)^\top\) より、双対問題は \(\max\{4y:y\le2,\ y\le3,\ y\in\mathbb R\}\)。双対の実行可能解 \(y=2\) の値は \(8\)。</p><p>主問題の \((x_1,x_2)=(4,0)\) は実行可能で、値は同じく \(8\)。弱双対性により、どの主実行可能解も \(8\) 未満になれず、どの双対実行可能解も \(8\) を超えられない。したがって両方とも最適で、双対ギャップは \(0\)。</p><p class="kb-take"><strong>解き方のポイント：</strong>実行可能な主解と双対解の値が一致したら、弱双対性だけで最適性を証明できる。</p></details></section><p class="kb-back"><a href="/knowledge">← 基礎知識に戻る</a></p>
 </div>
-
 </body>
 </html>

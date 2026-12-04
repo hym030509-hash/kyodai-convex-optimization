@@ -15,9 +15,11 @@
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/knowledge-study.css">
 </head>
 
-<body>
+<body class="knowledge-study">
 
 <header class="site-header">
     <div class="site-logo">京大最適化学習サイト</div>
@@ -102,7 +104,7 @@
         </p>
     </section>
 
+<section class="mypage-section kb-example" id="example"><p class="kb-label">例題・手計算</p><h2>線形制約と非線形制約の凸性</h2><p>\(C=\{(x,y):x+y\le2,\ x^2\le y\}\) は凸か。また \(D=\{(x,y):y\le x^2\}\) は凸か。</p><details><summary>ヒントを見る</summary><p>交わりは凸性を保つ。凸でないことは中点一つで示せる。</p></details><details><summary>解答・解説を見る</summary><p>\(x+y\le2\) は半空間で凸。\(x^2\le y\) は凸関数 \(x\mapsto x^2\) のエピグラフである。実際、二点 \((x_i,y_i)\) の凸結合に対して</p><div class="kb-math">\[(t x_1+(1-t)x_2)^2\le t x_1^2+(1-t)x_2^2\le t y_1+(1-t)y_2\]</div><p>が成り立つ。それぞれ凸であるため交わり \(C\) も凸。一方、\((-1,1),(1,1)\) は \(D\) に入るが、中点 \((0,1)\) は \(1\le0^2\) を満たさないので \(D\) は凸でない。</p><p class="kb-take"><strong>解き方のポイント：</strong>凸関数を含む不等式でも、不等号の向きが逆なら凸集合とは限らない。</p></details></section><p class="kb-back"><a href="/knowledge">← 基礎知識に戻る</a></p>
 </div>
-
 </body>
 </html>

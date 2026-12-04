@@ -6,57 +6,11 @@
     <title>最適化基礎知識</title>
     <link rel="stylesheet" href="/static/style.css">
 
-    <style>
-        .roadmap-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-            margin-top: 20px;
-        }
-
-        .roadmap-card {
-            display: block;
-            padding: 24px;
-            border-radius: 16px;
-            background: #f8fafc;
-            border: 1px solid #e5e7eb;
-            text-decoration: none;
-            color: inherit;
-            transition: 0.2s;
-        }
-
-        .roadmap-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
-        }
-
-        .roadmap-step {
-            font-size: 14px;
-            color: #64748b;
-            margin-bottom: 8px;
-            font-weight: 700;
-        }
-
-        .roadmap-card h3 {
-            margin: 0 0 8px;
-            color: #2563eb;
-        }
-
-        .roadmap-card p {
-            margin: 0;
-            color: #6b7280;
-            line-height: 1.7;
-        }
-
-        @media (max-width: 760px) {
-            .roadmap-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/knowledge-study.css">
 </head>
 
-<body>
+<body class="knowledge-study">
 
 <header class="site-header">
     <div class="site-logo">
@@ -77,75 +31,28 @@
     <section class="mypage-hero">
         <h1>最適化基礎知識</h1>
         <p>
-            最適化を学ぶための基礎知識を、ユークリッド空間上の理論から
-            リーマン多様体上の最適化まで段階的に整理します。
+            定義を読むだけでなく、手を動かして最適性を確かめる。解きたいテーマから始めましょう。
         </p>
+        <nav class="kb-jump" aria-label="学習テーマ"><a href="#theory">過去問対策</a><a href="#algorithms">数値解法</a><a href="#prerequisites">準備</a><a href="#advanced">発展</a></nav>
     </section>
 
-    <section class="mypage-section">
-        <h2>最適化学習ロードマップ</h2>
-        <p>
-            まずは線形代数・微分積分から出発し、凸集合、凸関数、双対問題、KKT条件へ進みます。
-            この順序で学ぶことで、京大数理工学の凸最適化の過去問に必要な基礎を整理しやすくなります。
-        </p>
-
-        <div class="roadmap-grid">
-            <a href="/knowledge/linear-algebra" class="roadmap-card">
-                <div class="roadmap-step">Step 1</div>
-                <h3>線形代数</h3>
-                <p>ベクトル、行列、内積、固有値、正定値性など、最適化の基礎となる道具を整理します。</p>
-            </a>
-
-            <a href="/knowledge/calculus" class="roadmap-card">
-                <div class="roadmap-step">Step 2</div>
-                <h3>微分積分</h3>
-                <p>勾配、ヘッセ行列、テイラー展開など、最適性条件を理解するための基礎を扱います。</p>
-            </a>
-
-            <a href="/knowledge/convex-set" class="roadmap-card">
-                <div class="roadmap-step">Step 3</div>
-                <h3>凸集合</h3>
-                <p>線分を含む集合としての凸集合を学び、制約集合の幾何学的な性質を理解します。</p>
-            </a>
-
-            <a href="/knowledge/convex-function" class="roadmap-card">
-                <div class="roadmap-step">Step 4</div>
-                <h3>凸関数</h3>
-                <p>局所最適解が大域最適解になる理由や、一次・二次条件を整理します。</p>
-            </a>
-
-                        <a href="/knowledge/euclidean-duality" class="menu-card">
-                <h3>双対問題</h3>
-                <p>ラグランジュ双対と弱双対・強双対</p>
-            </a>
-
-            <a href="/knowledge/euclidean-kkt" class="menu-card">
-                <h3>KKT条件</h3>
-                <p>制約付き最適化における一次最適性条件</p>
-            </a>
-        </div>
-    </section>
-
-    <section class="mypage-section">
-        <h2>ユークリッド空間上の最適化</h2>
-
-        <div class="menu-grid">
-
-
-            <a href="/knowledge/gradient-descent" class="menu-card">
-                <h3>勾配降下法</h3>
-                <p>最も基本的な反復最適化法</p>
-            </a>
-
-            <a href="/knowledge/newton-method" class="menu-card">
-                <h3>ニュートン法</h3>
-                <p>二階微分情報を用いる高速な手法</p>
-            </a>
-        </div>
-    </section>
-
-    <section class="mypage-section">
-        <h2>リーマン多様体上の最適化</h2>
+<section class="mypage-section" id="theory">
+<h2>過去問対策：最適解を説明する</h2>
+<p>まず制約集合と目的関数の凸性を確認し、次に候補を求め、最後に大域最適性を証明します。各例題は、ヒントと解答を別々に開けます。</p>
+<div class="kb-grid"><article class="kb-card"><h3><a href="/knowledge/convex-set">凸集合</a></h3><p>線形・非線形の制約から実行可能集合の凸性を判定する。</p><a class="kb-example-link" href="/knowledge/convex-set#example">凸集合の例題へ <span aria-hidden="true">→</span></a></article><article class="kb-card"><h3><a href="/knowledge/convex-function">凸関数</a></h3><p>ヘッセ行列を使って強凸性と最小解の一意性を示す。</p><a class="kb-example-link" href="/knowledge/convex-function#example">凸関数の例題へ <span aria-hidden="true">→</span></a></article><article class="kb-card"><h3><a href="/knowledge/euclidean-kkt">KKT条件</a></h3><p>有効な制約と乗数を確認し、制約付き問題を解く。</p><a class="kb-example-link" href="/knowledge/euclidean-kkt#example">KKT条件の例題へ <span aria-hidden="true">→</span></a></article><article class="kb-card"><h3><a href="/knowledge/euclidean-duality">双対問題</a></h3><p>下界を求め、主問題と双対問題の値の一致で最適性を示す。</p><a class="kb-example-link" href="/knowledge/euclidean-duality#example">双対問題の例題へ <span aria-hidden="true">→</span></a></article></div>
+</section>
+<section class="mypage-section" id="algorithms">
+<h2>数値解法：更新を手で計算する</h2>
+<p>最適性を判定する条件と、点を実際に動かすアルゴリズムを区別します。</p>
+<div class="kb-grid"><article class="kb-card"><h3><a href="/knowledge/gradient-descent">最急降下法</a></h3><p>探索方向とステップサイズを分けて考える。</p><a class="kb-example-link" href="/knowledge/gradient-descent#example">最急降下法の例題へ <span aria-hidden="true">→</span></a></article><article class="kb-card"><h3><a href="/knowledge/newton-method">ニュートン法</a></h3><p>二次近似から方向を求め、フルステップの落とし穴を確認する。</p><a class="kb-example-link" href="/knowledge/newton-method#example">ニュートン法の例題へ <span aria-hidden="true">→</span></a></article></div>
+</section>
+<section class="mypage-section" id="prerequisites">
+<h2>準備：線形代数と微分積分</h2>
+<div class="kb-grid"><article class="kb-card"><h3><a href="/knowledge/linear-algebra">線形代数</a></h3><p>ベクトル、行列、固有値、正定値性。</p></article><article class="kb-card"><h3><a href="/knowledge/calculus">微分積分</a></h3><p>勾配、ヘッセ行列、テイラー展開。</p></article></div>
+</section>
+    <section class="mypage-section" id="advanced">
+        <h2>発展：リーマン多様体上の最適化</h2>
+        <p>過去問対策とは分け、発展項目として学びます。</p>
 
         <div class="menu-grid">
             <a href="/knowledge/riemannian-gradient" class="menu-card">

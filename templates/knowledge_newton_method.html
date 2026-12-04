@@ -13,9 +13,11 @@
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/knowledge-study.css">
 </head>
 
-<body>
+<body class="knowledge-study">
 
 <header class="site-header">
     <div class="site-logo">京大最適化学習サイト</div>
@@ -39,7 +41,7 @@
     <section class="mypage-section">
         <h2>基本更新式</h2>
         <p>
-        微分可能関数 \(f:\mathbb{R}^n\to\mathbb{R}\) に対して、ニュートン法は次の更新を行う。
+        二階微分可能な関数 \(f:\mathbb{R}^n\to\mathbb{R}\) に対して、ニュートン法は次の更新を行う。
         </p>
 
         <p>
@@ -78,7 +80,7 @@
     <section class="mypage-section">
         <h2>直感</h2>
         <p>
-        ニュートン法は、目的関数を二次関数で近似し、その二次近似の最小点へ進む方法である。
+        ニュートン法は、目的関数を二次関数で近似し、ヘッセ行列が正定値なら、その二次近似の最小点への方向を求める。ヘッセ行列が不定なら、解いた方向が降下方向になるとは限らない。
         勾配降下法が一次情報だけを使うのに対して、ニュートン法は曲率情報も利用する。
         </p>
     </section>
@@ -86,12 +88,12 @@
     <section class="mypage-section">
         <h2>特徴</h2>
         <p>
-        最適解の近くでは二次収束が期待できる。一方で、ヘッセ行列の計算や線形方程式の求解が必要であり、
+        ヘッセ行列が最適解で正定値、その近傍でリプシッツ連続なら、十分近くから始めたフルステップ法は二次収束する。一方で、ヘッセ行列の計算や線形方程式の求解が必要であり、
         大規模問題では計算コストが高くなる。
         </p>
     </section>
 
+<section class="mypage-section kb-example" id="example"><p class="kb-label">例題・手計算</p><h2>二次近似からニュートン方向を計算する</h2><p>\(f(x)=x^4/4+x^2/2-2x\) を考える。初期値 \(x_0=0\) で、最急降下方向とニュートン方向を求めよ。フルステップで更新すると目的関数は減少するか。</p><details><summary>ヒントを見る</summary><p>\(f'(x)=x^3+x-2,\ f''(x)=3x^2+1\)。</p></details><details><summary>解答・解説を見る</summary><p>\(f'(0)=-2,\ f''(0)=1\) より、両方向はともに \(2\)。フルステップでは \(x_1=2\) になり、\(f(2)=4+2-4=2>f(0)=0\)。一方、ステップサイズを \(1/2\) にすると \(x_1=1\)、\(f(1)=-5/4\) となる。</p><p>さらに \(f'(1)=0\) かつ \(f''(x)\ge1\) なので、\(x=1\) は一意な大域最小解である。</p><p class="kb-take"><strong>解き方のポイント：</strong>ヘッセ行列が正定値でも、遠い初期点からのフルステップで関数値が下がるとは限らない。</p></details></section><p class="kb-back"><a href="/knowledge">← 基礎知識に戻る</a></p>
 </div>
-
 </body>
 </html>

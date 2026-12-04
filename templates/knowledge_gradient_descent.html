@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>勾配降下法</title>
+    <title>最急降下法</title>
     <link rel="stylesheet" href="/static/style.css">
     <script>
         window.MathJax = {
@@ -13,9 +13,11 @@
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/knowledge-study.css">
 </head>
 
-<body>
+<body class="knowledge-study">
 
 <header class="site-header">
     <div class="site-logo">京大最適化学習サイト</div>
@@ -32,7 +34,7 @@
 <div class="mypage-container">
 
     <section class="mypage-hero">
-        <h1>勾配降下法</h1>
+        <h1>最急降下法</h1>
         <p>目的関数の勾配の反対方向へ進む最も基本的な最適化手法です。</p>
     </section>
 
@@ -54,7 +56,7 @@
         </p>
 
         <p>
-            ここで \(\alpha_k>0\) はステップサイズである。
+            ここで \(\alpha_k>0\) はステップサイズである。本ページでは最も下る方向をユークリッドノルムで測り、直線探索でステップを選ぶ場合を扱う。
         </p>
     </section>
 
@@ -89,12 +91,13 @@
         <h2>特徴</h2>
 
         <p>
-            勾配降下法は実装が簡単で大規模問題にも適用しやすい。
+            最急降下法は実装が簡単で大規模問題にも適用しやすい。
             一方で、条件数が悪い問題では収束が遅くなることがある。
         </p>
     </section>
 
+<section class="mypage-section"><h2>ステップサイズを選ぶ</h2><p>探索方向 \(d_k=-\nabla f(x_k)\) に沿う一次元関数 \(\phi_k(\alpha)=f(x_k+\alpha d_k)\) を考える。厳密直線探索では \(\phi_k\) を最小にする \(\alpha\ge0\) を選ぶ。実装では、十分な減少を保証する Armijo 条件を使うことも多い。</p><div class="kb-math">\[f(x_k+\alpha d_k)\le f(x_k)+c\alpha\nabla f(x_k)^\top d_k,\qquad 0<c<1.\]</div><p>バックトラッキングでは、試行値を一定の割合で縮めながら条件を満たす値を探す。方向が下り坂でも、ステップが大きすぎると目的関数値は増え得る。</p></section><section class="mypage-section kb-example" id="example"><p class="kb-label">例題・手計算</p><h2>厳密直線探索で1回更新する</h2><p>\(f(x,y)=\frac12(x^2+4y^2)\)、初期点 \((1,1)\) から、最急降下法の第1反復を厳密直線探索で求めよ。</p><details><summary>ヒントを見る</summary><p>探索直線上の点は \((1-\alpha,1-4\alpha)\)。</p></details><details><summary>解答・解説を見る</summary><p>\(\nabla f(1,1)=(1,4)^\top\) なので、探索方向は \((-1,-4)^\top\)。</p><div class="kb-math">\[\phi(\alpha)=\tfrac12[(1-\alpha)^2+4(1-4\alpha)^2],\quad
+\phi'(\alpha)=65\alpha-17.\]</div><p>\(\phi''=65>0\) より \(\alpha=17/65\) が最小点。更新後は \((48/65,-3/65)\) で、目的関数値は \(18/65<5/2\)。さらに \((1,4)\cdot(48/65,-12/65)=0\) で、直線探索後の勾配が探索方向と直交することも確認できる。</p><p class="kb-take"><strong>解き方のポイント：</strong>二次関数では、直線上の微分をゼロにすれば候補を出せる。ステップが正で最小点かも確認する。</p></details></section><p class="kb-back"><a href="/knowledge">← 基礎知識に戻る</a></p>
 </div>
-
 </body>
 </html>

@@ -14,9 +14,11 @@
         };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/knowledge-study.css">
 </head>
 
-<body>
+<body class="knowledge-study">
 
 <header class="site-header">
     <div class="site-logo">京大最適化学習サイト</div>
@@ -103,13 +105,13 @@
         <h2>直感</h2>
 
         <p>
-            KKT条件は、目的関数の勾配が制約の勾配の線形結合で表されることを意味する。
+            停留条件は、目的関数の負の勾配が制約の勾配の線形結合で表されることを意味する。
             特に相補性条件 \(\lambda_i g_i(x^\ast)=0\) は、
             有効でない不等式制約は最適性に影響しないことを表す。
         </p>
     </section>
 
+<section class="mypage-section"><h2>必要条件と十分条件を区別する</h2><p>一般の滑らかな問題では、局所最適解からKKT条件を導くには制約資格条件が必要である。凸問題では、目的関数と不等式制約関数が凸、等式制約がアフィンなら、KKT条件を満たす実行可能点は大域最適解である。微分可能な凸問題で、等式を満たし不等式をすべて厳密に満たす点があれば（Slater条件）、最適解でのKKT乗数の存在も保証される。</p></section><section class="mypage-section kb-example" id="example"><p class="kb-label">例題・手計算</p><h2>どの制約が有効かを見分ける</h2><p>\(\frac12[(x-2)^2+(y-1)^2]\) を \(x+y\le1,\ x\ge0,\ y\ge0\) の下で最小化せよ。</p><details><summary>ヒントを見る</summary><p>制約をすべて「左辺が0以下」にそろえ、制約なしの最小点が実行可能かを確認する。</p></details><details><summary>解答・解説を見る</summary><p>制約なしの最小点 \((2,1)\) は \(x+y\le1\) に反する。\(x+y-1,-x,-y\) の乗数をそれぞれ \(\lambda,\mu,\nu\ge0\) とすると、停留条件は</p><div class="kb-math">\[x-2+\lambda-\mu=0,\qquad y-1+\lambda-\nu=0.\]</div><p>境界 \(x+y=1\) 上でまず \(\mu=\nu=0\) の候補を求めると、\(x=2-\lambda,\ y=1-\lambda\) より \(\lambda=1\)、\((x,y)=(1,0)\)。この点は実行可能で、\(\lambda(x+y-1)=\mu x=\nu y=0\) も満たす。</p><p>よってKKT条件がすべて成り立つ。目的関数は狭義凸、制約は線形なので一意な大域最小解は \((1,0)\)、最小値は \(1\) である。</p><p class="kb-take"><strong>解き方のポイント：</strong>\(y\ge0\) は等号で有効だが、乗数 \(\nu\) は \(0\)。有効なら乗数が正、とは限らない。</p></details></section><p class="kb-back"><a href="/knowledge">← 基礎知識に戻る</a></p>
 </div>
-
 </body>
 </html>
