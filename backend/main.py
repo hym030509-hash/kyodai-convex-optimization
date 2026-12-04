@@ -502,7 +502,21 @@ def mypage(request: Request):
     return site_html((TEMPLATES_DIR / "mypage.html").read_text(encoding="utf-8"))
 
 
-def study_dashboard_data(user_id):
+def exam_order(problem_id):
+    """Order archive question labels by subquestion, not lexical Roman text."""
+    label = problem_id.partition("-")[2].lower()
+    match = re.match(r"([ivxlcdm]+)(?=$|[().-])", label)
+    if match:
+        digits = "ivxlcdm"
+        values = [1, 5, 10, 50, 100, 500, 1000]
+        parts = [values[digits.index(c)] for c in match[1]]
+        return (sum(-n if i + 1 < len(parts) and n < parts[i + 1] else n
+                    for i, n in enumerate(parts)), label)
+    match = re.match(r"[0-9]+", label)
+    return (int(match[0]) if match else float("inf"), label)
+
+
+def study_dashboard_data(user_id, with_next=False):
     with db_connection() as conn:
         # Use one SQLite snapshot for the list and counters on the same page.
         conn.execute("BEGIN")
@@ -525,9 +539,24 @@ def study_dashboard_data(user_id):
             dict(row) for row in conn.execute("""
                 SELECT s.problem_id, p.year, s.created_at
                 FROM solved_problems s LEFT JOIN problems p ON p.id = s.problem_id
-                WHERE s.user_id = ? ORDER BY s.created_at DESC, s.problem_id
+                WHERE s.user_id = ? ORDER BY s.created_at DESC, s.rowid DESC
             """, (user_id,))
         ]
+        next_exam = None
+        if with_next:
+            unsolved = conn.execute("""
+                SELECT p.id AS problem_id, p.year FROM problems p
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM solved_problems s
+                    WHERE s.user_id = ? AND s.problem_id = p.id
+                )
+                ORDER BY p.year DESC
+            """, (user_id,)).fetchall()
+            if unsolved:
+                preferred = next((row["year"] for row in solved if row["year"] is not None), None)
+                year = preferred if any(row["year"] == preferred for row in unsolved) else unsolved[0]["year"]
+                year_rows = (row for row in unsolved if row["year"] == year)
+                next_exam = dict(min(year_rows, key=lambda row: exam_order(row["problem_id"])))
     for year in years:
         year["rate"] = round(100 * year["solved"] / year["total"], 1)
     total = sum(year["total"] for year in years)
@@ -536,13 +565,14 @@ def study_dashboard_data(user_id):
         "total": {"problems": total, "solved": completed, "mistakes": len(mistakes),
                   "rate": round(100 * completed / total, 1) if total else 0},
         "years": years, "mistakes": mistakes, "solved": solved,
+        **({"next_exam": next_exam} if with_next else {}),
         "learning": [record_summary(name, user_id) for name in learning.MODULES],
     }
 
 
 @app.get("/study-dashboard")
 def study_dashboard(user_id: int = Depends(require_user)):
-    return study_dashboard_data(user_id)
+    return study_dashboard_data(user_id, with_next=True)
 
 
 # Keep existing study endpoints working for old tabs and direct links.

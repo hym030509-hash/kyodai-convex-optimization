@@ -89,6 +89,23 @@ class StudyAccessTest(unittest.TestCase):
                 self.assertEqual(c.post(path).status_code, 401)
             self.assertEqual(c.get("/mistake-topic-stats").status_code, 404)
 
+    def test_next_exam_uses_latest_year_and_is_per_account(self):
+        with self.client() as a, self.client() as b:
+            self.signup_and_login(a, "next-exam-first", "/mypage")
+            self.signup_and_login(b, "next-exam-second", "/mypage")
+            self.assertEqual(a.get("/study-dashboard").json()["next_exam"]["problem_id"], "H29-i")
+            a.post("/mark-solved/H24-i")
+            a.post("/mark-solved/H24-ii")
+            self.assertEqual(a.get("/study-dashboard").json()["next_exam"]["problem_id"], "H24-iii")
+            self.assertEqual(b.get("/study-dashboard").json()["next_exam"]["problem_id"], "H29-i")
+            for problem in ("H24-iii", "H24-iv", "H24-v"):
+                a.post(f"/mark-solved/{problem}")
+            self.assertEqual(a.get("/study-dashboard").json()["next_exam"]["problem_id"], "H29-i")
+            for problem in a.get("/problems").json():
+                a.post("/mark-solved/" + problem["id"])
+            self.assertIsNone(a.get("/study-dashboard").json()["next_exam"])
+            self.assertEqual(b.get("/study-dashboard").json()["next_exam"]["problem_id"], "H29-i")
+
     def test_return_target_only_allows_local_study_pages(self):
         with self.client() as c:
             self.signup_and_login(c, "target-test", "/problems-page?year=2012")
