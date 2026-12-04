@@ -17,3 +17,6 @@
 .knowledge-study mjx-container[display="true"],.knowledge-study .kb-math { max-width:100%; overflow-x:auto; overflow-y:hidden; }
 .knowledge-study :is(a, summary):focus-visible { outline:3px solid #1b60b5; outline-offset:3px; border-radius:5px; }
 @media(max-width:640px) { .knowledge-study .kb-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:640px) {
+  .knowledge-study .mypage-section mjx-container:not([display]) { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; }
+}
