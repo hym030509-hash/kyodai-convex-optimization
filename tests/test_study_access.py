@@ -66,7 +66,7 @@ class StudyAccessTest(unittest.TestCase):
             self.assertEqual(c.get("/").status_code, 200)
             self.assertIn("ログイン", c.get("/").text)
             for path in ("/problems-page", "/problems-page?year=2012", "/problems-page?view=all",
-                         "/problem/H25-iv", "/mypage"):
+                         "/problem/H25-iv", "/mock-exams", "/mypage"):
                 r = c.get(path)
                 self.assertEqual(r.status_code, 303, path)
                 target = urlsplit(r.headers["Location"])
@@ -74,7 +74,24 @@ class StudyAccessTest(unittest.TestCase):
                 self.assertEqual(parse_qs(target.query)["next"], [path])
                 self.assertEqual(r.headers["Cache-Control"], "private, no-store")
                 self.assertNotIn("解答例", r.text)
+                self.assertNotIn("制約つき二次計画", r.text)
             self.assertIn('value="/problems-page?year=2012"', c.get("/login?next=%2Fproblems-page%3Fyear%3D2012").text)
+
+    def test_original_mock_exam_is_linked_and_private(self):
+        with self.client() as c:
+            self.signup_and_login(c, "mock-exam-user", "/mock-exams")
+            archive = c.get("/problems-page")
+            self.assertIn('href="/mock-exams"', archive.text)
+            mock = c.get("/mock-exams")
+            self.assertEqual(mock.status_code, 200)
+            self.assertEqual(mock.headers["Cache-Control"], "private, no-store")
+            self.assertIn("第1回", mock.text)
+            self.assertIn("制約つき二次計画", mock.text)
+            self.assertEqual(mock.text.count("<details>"), 4)
+            self.assertEqual(mock.text.count("<summary>解答・解説を表示</summary>"), 4)
+            self.assertEqual(len(c.get("/problems").json()), 31)
+            c.get("/logout")
+            self.assertEqual(c.get("/mock-exams").status_code, 303)
 
     def test_guest_api_denies_both_catalog_and_records(self):
         with self.client() as c:

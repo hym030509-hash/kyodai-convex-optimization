@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模擬問題 | 京大最適化学習サイト</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/study-ui.css?v=1">
+  <style>
+    .mock-head, .mock-card {
+      box-sizing: border-box; padding: clamp(14px, 4vw, 28px);
+      border: 1px solid var(--study-line); border-radius: 14px; background: #fff;
+      margin: 0 0 14px; line-height: 1.7;
+    }
+    .mock-head { background: linear-gradient(120deg, #fff, var(--study-soft)); }
+    .mock-head h1, .mock-card h2 { margin: 0 0 .5em; color: var(--study-ink); }
+    .mock-head h1 { font-size: clamp(28px, 6vw, 40px); }
+    .mock-card h2 { font-size: clamp(19px, 4vw, 24px); }
+    .mock-note { color: var(--study-copy); }
+    .mock-jump { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 14px; }
+    .mock-jump a, .mock-back {
+      min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px;
+      border-radius: 8px; background: var(--study-soft); color: var(--study-accent);
+      text-underline-offset: .2em;
+    }
+    .mock-card details { margin-top: 12px; padding: 0 10px 8px; border-radius: 8px; background: var(--study-soft); }
+    .mock-card summary { min-height: 44px; padding: 9px 3px; box-sizing: border-box; cursor: pointer; font-weight: 700; color: var(--study-accent); }
+    .mock-math { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0 0 5px; }
+    .mock-card { scroll-margin-top: 1rem; }
+    .mock-card:target { border-color: var(--study-accent); }
+    .mock-table { border-collapse: collapse; min-width: min(100%, 29rem); }
+    .mock-table th, .mock-table td { border: 1px solid #a9bbd5; padding: 6px 10px; text-align: left; white-space: nowrap; }
+    .mock-skip { position: absolute; left: -10000px; }
+    .mock-skip:focus { top: 6px; left: 6px; z-index: 1; padding: 8px; background: #fff; color: var(--study-accent); }
+  </style>
+  <script>
+    window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="archive-page">
+<a class="mock-skip" href="#mock-main">本文へ移動</a>
+<header class="site-header">
+  <a class="site-logo" href="/">京大最適化学習サイト</a>
+  <nav class="site-nav" aria-label="メインナビゲーション">
+    <a href="/problems-page">過去問一覧</a>
+    <a href="/mock-exams" aria-current="page">模擬問題</a>
+    <a href="/knowledge">基礎知識</a>
+    <a href="/mypage">マイページ</a>
+    <a href="/logout">ログアウト</a>
+  </nav>
+</header>
+<main id="mock-main" class="archive-main" tabindex="-1">
+  <header class="mock-head">
+    <p class="mock-note">数理工学・オペレーションズ・リサーチ</p>
+    <h1>模擬問題</h1>
+    <p>京大の過去問を参考に作成したオリジナル問題です。大学が出題した問題ではありません。</p>
+    <a class="mock-back" href="/problems-page">← 過去問一覧へ</a>
+  </header>
+  <article aria-labelledby="mock-01-title" id="mock-01">
+    <section class="mock-card">
+      <h2 id="mock-01-title">第1回：制約つき二次計画</h2>
+      <p class="mock-note">小問4問 · 演習の目安 35分 · 凸性、KKT条件、ラグランジュ双対</p>
+      <p>実数 \(t\) をパラメータとし、次の問題 \(\mathrm{P}(t)\) を考える。決定変数は \(x=(x_1,x_2)^{\mathsf T}\in\mathbb R^2\) である。</p>
+      <div class="mock-math">\[
+      \begin{aligned}
+        \text{最小化}\quad & f_t(x)=\tfrac12(x_1-t)^2+\tfrac12(x_2-1)^2,\\
+        \text{制約条件}\quad &g_1(x)=x_1+x_2-1\le 0,\qquad g_2(x)=-x_2\le 0.
+      \end{aligned}
+      \]</div>
+    </section>
+    <nav class="mock-jump" aria-label="小問へ移動">
+      <a href="#mock-01-i">(i) 最適解の存在と一意性</a>
+      <a href="#mock-01-ii">(ii) KKT条件</a>
+      <a href="#mock-01-iii">(iii) 最適解の計算</a>
+      <a href="#mock-01-iv">(iv) 双対問題</a>
+    </nav>
+    <section id="mock-01-i" class="mock-card">
+      <h2>(i) 最適解の存在と一意性</h2>
+      <p>任意の \(t\in\mathbb R\) に対して \(\mathrm{P}(t)\) の最適解が存在し、一意であることを示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>実行可能集合 \(C\) は二つの閉半空間の共通部分なので閉かつ凸である。また \(x^0=(0,1/2)^{\mathsf T}\) は両方の制約を厳密に満たし、\(C\) は空でない。</p>
+        <p>\(c_t=(t,1)^{\mathsf T}\) とおくと \(f_t(x)=\|x-c_t\|^2/2\) である。よって \(C\cap\{x:f_t(x)\le f_t(x^0)\}\) は点 \(x^0\) を含むコンパクト集合であり、連続関数 \(f_t\) はその上で最小値をとる。その集合の外にある実行可能点の目的値は \(f_t(x^0)\) より大きいので、得られた点が \(C\) 全体での最適解となる。</p>
+        <p>さらに \(\nabla^2 f_t=I_2\succ 0\) である。異なる二つの最適解があれば、その中点も実行可能であり、狭義凸性により中点での値が最適値より小さくなる。これは矛盾である。</p>
+      </details>
+    </section>
+    <section id="mock-01-ii" class="mock-card">
+      <h2>(ii) KKT条件</h2>
+      <p>\(g_1\) と \(g_2\) に対するラグランジュ乗数をそれぞれ \(\lambda,\mu\) とする。KKT条件を書き、それが最適性の必要十分条件となる理由を述べよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>ラグランジュ関数は \(L_t=f_t+\lambda(x_1+x_2-1)-\mu x_2\) である。従って条件は次の通り。</p>
+        <div class="mock-math">\[
+        \begin{aligned}
+        x_1-t+\lambda &=0, &x_2-1+\lambda-\mu &=0,\\
+        x_1+x_2-1 &\le0, &-x_2&\le0,\\
+        \lambda&\ge0, &\mu&\ge0,\\
+        \lambda(x_1+x_2-1)&=0, &\mu x_2&=0.
+        \end{aligned}
+        \]</div>
+        <p>必要性は、凸問題であり、小問 (i) の \(x^0\) が Slater 条件を満たすことから従う。十分性は、停留条件により \(x^*\) が凸関数 \(L_t(\cdot,\lambda,\mu)\) を最小化し、任意の実行可能点 \(x\) に対して \(f_t(x)\ge L_t(x,\lambda,\mu)\ge L_t(x^*,\lambda,\mu)=f_t(x^*)\) となることから従う。最後の等号には相補性を使った。</p>
+      </details>
+    </section>
+    <section id="mock-01-iii" class="mock-card">
+      <h2>(iii) 最適解の計算</h2>
+      <p>小問 (ii) を使い、すべての \(t\) について最適解 \(x^*(t)\) と対応する乗数を求めよ。制約が等号となる境界の場合も確認せよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <ol>
+          <li>\(\lambda=0\) の場合、停留条件より \(x_1=t,\ x_2=1+\mu&gt;0\)。相補性から \(\mu=0\) であり、\(g_1(x)=t\le0\) が必要。逆に \(t\le0\) ならこの候補はすべての条件を満たす。</li>
+          <li>\(\lambda&gt;0,\ \mu=0\) の場合、\(x_1+x_2=1\) に \(x_1=t-\lambda,\ x_2=1-\lambda\) を代入して \(\lambda=t/2\)。\(\lambda&gt;0\) と \(x_2\ge0\) を合わせると \(0&lt;t\le2\) となる。</li>
+          <li>\(\lambda&gt;0,\ \mu&gt;0\) の場合、相補性から \(x_1+x_2=1,\ x_2=0\)。従って \(x=(1,0)^{\mathsf T}\) であり、停留条件から \(\lambda=t-1,\ \mu=t-2\)。両方が正となるのは \(t&gt;2\) である。</li>
+        </ol>
+        <div class="mock-math" tabindex="0" role="region" aria-label="最適解と乗数の一覧">
+          <table class="mock-table">
+            <thead><tr><th scope="col">範囲</th><th scope="col">\(x^*(t)\)</th><th scope="col">\((\lambda^*,\mu^*)\)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">\(t\le0\)</th><td>\((t,1)^{\mathsf T}\)</td><td>\((0,0)\)</td></tr>
+              <tr><th scope="row">\(0&lt;t\le2\)</th><td>\((t/2,1-t/2)^{\mathsf T}\)</td><td>\((t/2,0)\)</td></tr>
+              <tr><th scope="row">\(t&gt;2\)</th><td>\((1,0)^{\mathsf T}\)</td><td>\((t-1,t-2)\)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>\(t=0\) では \(g_1=0\) だが \(\lambda^*=0\)。\(t=2\) では両制約が等号だが \(\mu^*=0\)。「制約が等号」と「対応する乗数が正」は同じではない。</p>
+      </details>
+    </section>
+    <section id="mock-01-iv" class="mock-card">
+      <h2>(iv) 双対問題と最適値</h2>
+      <p>双対関数 \(d_t(\lambda,\mu)=\inf_{x\in\mathbb R^2} L_t(x,\lambda,\mu)\) を求め、ラグランジュ双対問題を書け。小問 (iii) を用いて主問題と双対問題の最適値が一致することを示し、最適値を \(t\) の関数として表せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\(x_1\) と \(x_2\) の二次項をそれぞれ平方完成する。\(x_1=t-\lambda,\ x_2=1-\lambda+\mu\) で二つの平方項はゼロになるので、残る定数項は次の通り。</p>
+        <div class="mock-math">\[
+          d_t(\lambda,\mu)=t\lambda-\mu-\tfrac12\lambda^2-\tfrac12(\lambda-\mu)^2.
+        \]</div>
+        <p>従って双対問題は \(\lambda,\mu\ge0\) のもとで \(d_t(\lambda,\mu)\) を最大化する問題である。小問 (iii) の \((\lambda^*,\mu^*)\) に対し、停留条件により \(x^*\) は \(L_t\) の最小点で、相補性より \(d_t(\lambda^*,\mu^*)=L_t(x^*,\lambda^*,\mu^*)=f_t(x^*)\)。一方、弱双対性から任意の非負乗数に対し \(d_t(\lambda,\mu)\le f_t(x^*)\)。よってこの乗数が双対最適解で、両方の最適値が一致する。</p>
+        <p>主問題の解を \(f_t\) に代入すると次を得る。</p>
+        <div class="mock-math">\[
+          v(t)=
+          \begin{cases}
+          0 & (t\le0),\\
+          t^2/4 & (0&lt;t\le2),\\
+          ((t-1)^2+1)/2 & (t&gt;2).
+          \end{cases}
+        \]</div>
+        <p>境界 \(t=0,2\) に隣り合う式を代入すると、それぞれ \(0,1\) で一致する。</p>
+      </details>
+    </section>
+  </article>
+</main>
+</body>
+</html>
