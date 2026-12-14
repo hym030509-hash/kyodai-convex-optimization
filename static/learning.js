@@ -74,6 +74,81 @@
     return response.json();
   }
 
+  function integralExplorer() {
+    const panel = element("section", undefined, "mk-integral-demo");
+    panel.append(element("h4", "円を動かしてから、留数を足す"));
+    panel.append(element("p", "被積分関数：1 / ((z − 1)(z − 3))。半径と進む向きを変えて、どの極が入るか確かめよう。"));
+    const controls = element("div", undefined, "mk-demo-controls");
+    function select(label, entries, initial) {
+      const wrap = element("label", label);
+      const control = element("select");
+      for (const [value, caption] of entries) {
+        const option = element("option", caption);
+        option.value = value;
+        control.append(option);
+      }
+      control.value = initial;
+      wrap.append(control);
+      controls.append(wrap);
+      return control;
+    }
+    const radius = select("半径", [["0.5", "0.5"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], "2");
+    const direction = select("向き", [["ccw", "反時計回り"], ["cw", "時計回り"]], "ccw");
+    const ns = "http://www.w3.org/2000/svg";
+    function node(tag, attrs, label) {
+      const it = document.createElementNS(ns, tag);
+      Object.entries(attrs).forEach(([key, value]) => it.setAttribute(key, value));
+      if (label) it.textContent = label;
+      return it;
+    }
+    const svg = node("svg", {viewBox:"0 0 440 250", role:"img", "aria-labelledby":"integral-demo-title"});
+    const title = node("title", {id:"integral-demo-title"});
+    const contour = node("circle", {cx:182, cy:121, fill:"#d9f1f5", stroke:"#17637a", "stroke-width":2});
+    const arrow = node("path", {fill:"#17637a"});
+    const p1 = node("circle", {cx:207, cy:121, r:5, stroke:"#963c22", "stroke-width":1.5});
+    const p3 = node("circle", {cx:257, cy:121, r:5, stroke:"#963c22", "stroke-width":1.5});
+    svg.append(title, contour, node("path", {d:"M38 121H403 M182 231V11", fill:"none", stroke:"#718096"}),
+      arrow, p1, p3, node("text",{x:165,y:142},"0"), node("text",{x:203,y:145},"1"),
+      node("text",{x:254,y:145},"3"), node("text",{x:338,y:111},"Re z"));
+    const result = element("p", undefined, "mk-demo-result");
+    result.setAttribute("aria-live", "polite");
+    function update() {
+      const r = Number(radius.value);
+      const clockwise = direction.value === "cw";
+      const y = 121 - 25 * r;
+      contour.setAttribute("r", String(r * 25));
+      arrow.setAttribute("d", clockwise
+        ? "M191 " + y + " l-13 -6 v12 z"
+        : "M173 " + y + " l13 -6 v12 z");
+      for (const [x, pole] of [[1, p1], [3, p3]]) {
+        pole.setAttribute("fill", r > x ? "#963c22" : (r === x ? "#ffb65c" : "#fff"));
+      }
+      const explanation = r === 1 || r === 3
+        ? "極 z = " + r + " が経路上。通常の積分としては扱えず、留数定理はそのまま使えない。"
+        : r < 1 ? "内側に極なし。積分は 0。"
+        : r < 3 ? "内側の極は z = 1 のみ。留数は −1/2。積分は " + (clockwise ? "πi。" : "−πi。")
+        : "極 z = 1 と z = 3 が内側。留数 −1/2 と 1/2 が打ち消し合い、積分は 0。";
+      title.textContent = "半径 " + r + "、" + (clockwise ? "時計回り。" : "反時計回り。") + explanation;
+      result.textContent = explanation;
+    }
+    radius.addEventListener("change", update);
+    direction.addEventListener("change", update);
+    panel.append(controls, svg, result);
+    update();
+    return panel;
+  }
+
+  function theoremGuide(rows) {
+    const guide = element("section", undefined, "mk-theorem-guide");
+    guide.append(element("h4", "図を描いたあと、どの定理を使うか"));
+    const list = element("dl");
+    for (const [condition, action] of rows) {
+      list.append(element("dt", condition), element("dd", action));
+    }
+    guide.append(list);
+    return guide;
+  }
+
   function renderLessons(sections) {
     const nav = find("topic-nav");
     const list = find("lesson-list");
@@ -109,7 +184,17 @@
         figure.append(img, element("figcaption", diagram.caption));
         card.append(figure);
       }
-      card.append(lesson, example);
+      card.append(lesson);
+      if (name === "complex" && Array.isArray(section.decision)) {
+        card.append(theoremGuide(section.decision));
+      }
+      if (name === "complex" && section.figure?.key === "residue") {
+        card.append(integralExplorer());
+      }
+      if (name === "complex" && section.checkpoint) {
+        card.append(solution(section.checkpoint.solution, section.checkpoint.prompt));
+      }
+      card.append(example);
       list.append(card);
       renderMath(lesson);
       renderMath(prompt);

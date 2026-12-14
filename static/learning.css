@@ -97,3 +97,16 @@
 .mk-course-figure { margin: 1rem 0 1.25rem; max-width: 36rem; }
 .mk-course-figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .mk-course-figure figcaption { margin-top: .5rem; font-size: .92rem; line-height: 1.55; color: #3b5063; }
+
+.mk-integral-demo, .mk-theorem-guide { margin: 1.1rem 0; padding: 1rem; border-radius: 12px; border: 1px solid #cfdee7; background: #f3f8fa; }
+.mk-integral-demo h4, .mk-theorem-guide h4 { margin: 0 0 .55rem; color: #193047; }
+.mk-integral-demo p, .mk-theorem-guide dd { line-height: 1.6; }
+.mk-integral-demo svg { display: block; max-width: 440px; width: 100%; height: auto; margin: .5rem auto 0; }
+.mk-integral-demo svg text { fill: #24364a; font: 15px system-ui, sans-serif; }
+.mk-demo-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.mk-demo-controls label { display: grid; gap: .2rem; }
+.mk-demo-controls select { font: inherit; color: #193047; background: #fff; padding: .35rem .6rem; border: 1px solid #879eab; border-radius: 6px; }
+.mk-demo-result { font-weight: 600; margin: .2rem 0 0; }
+.mk-theorem-guide dl { margin: .5rem 0 0; }
+.mk-theorem-guide dt { font-weight: 650; margin-top: .65rem; }
+.mk-theorem-guide dd { margin: .2rem 0 0; }
