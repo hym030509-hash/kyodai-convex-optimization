@@ -705,11 +705,13 @@ def learning_practice(
     seen: str = Query(default="", max_length=4096),
     previous: str = Query(default="", max_length=80),
     mode: Literal["all", "unseen", "review"] = "all",
+    kind: Literal["all", "calculation", "derivation", "proof"] = "all",
+    form: Literal["all", "single", "multi"] = "all",
 ):
     records = None
     if mode != "all":
         records = module_progress(name, require_user(request))["records"]
-    return JSONResponse(learning.draw(name, topic, seen, previous, records, mode),
+    return JSONResponse(learning.draw(name, topic, seen, previous, records, mode, kind, form),
                         headers={"Cache-Control": "no-store" if mode == "all" else "private, no-store"})
 
 

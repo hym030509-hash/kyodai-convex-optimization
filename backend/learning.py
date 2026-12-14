@@ -26,31 +26,51 @@ def practice_topic(problem):
     return problem.get("category", problem["topic"])
 
 
+def practice_kind(problem):
+    return problem.get("kind", "calculation")
+
+
+def practice_format(problem):
+    return problem.get("format", "single")
+
+
 def overview(name):
     content = course(name)
     topics = Counter(practice_topic(p) for p in content["problems"])
+    facets = Counter(
+        (practice_topic(p), practice_kind(p), practice_format(p)) for p in content["problems"]
+    )
     return {
         key: content[key] for key in ("title", "subtitle", "sections", "references")
-    } | {"topics": [{"name": k, "count": v} for k, v in topics.items()], "total": sum(topics.values())}
+    } | {
+        "topics": [{"name": k, "count": v} for k, v in topics.items()],
+        "total": sum(topics.values()),
+        "facets": [{"topic": t, "kind": k, "format": f, "count": n}
+                   for (t, k, f), n in facets.items()],
+    }
 
 
-def draw(name, topic="", seen="", previous="", records=None, mode="all"):
+def draw(name, topic="", seen="", previous="", records=None, mode="all", kind="all", form="all"):
     all_questions = course(name)["problems"]
     bank = [p for p in all_questions if not topic or practice_topic(p) == topic]
     if not bank:
         raise HTTPException(status_code=404, detail="Practice topic not found")
+    bank = [p for p in bank if (kind == "all" or practice_kind(p) == kind)
+            and (form == "all" or practice_format(p) == form)]
     if mode != "all":
         records = records or {}
         if mode == "review":
             bank = [p for p in bank if records.get(p["id"]) == "review"]
         elif mode == "unseen":
             bank = [p for p in bank if p["id"] not in records]
-        if not bank:
-            return {"problem": None, "restarted": False, "total": 0}
+    if not bank:
+        return {"problem": None, "restarted": False, "total": 0}
     known = {p["id"] for p in bank}
     already_drawn = set(seen.split(",")) & known
     left = [p for p in bank if p["id"] not in already_drawn]
     restarted = not left
     if restarted:
         left = [p for p in bank if p["id"] != previous] or bank
-    return {"problem": secrets.choice(left), "restarted": restarted, "total": len(bank)}
+    chosen = secrets.choice(left)
+    return {"problem": chosen | {"kind": practice_kind(chosen), "format": practice_format(chosen)},
+            "restarted": restarted, "total": len(bank)}

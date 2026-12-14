@@ -40,3 +40,22 @@ class MathPresentationTest(unittest.TestCase):
             self.assertIn('find("' + control + '")', js)
         self.assertIn('hashchange', js)
         self.assertIn('aria-current', js)
+
+    def test_residue_formulas_are_stacked_and_easy_to_find(self):
+        content = json.loads((ROOT / 'learning-content' / 'complex.json').read_text())
+        section = next(x for x in content['sections'] if x['title'] == '孤立特異点と留数')
+        self.assertTrue(section['structured'])
+        self.assertIn('【留数を求める】', section['body'])
+        self.assertIn(r"\frac{g(a)}{h'(a)}", section['body'])
+        self.assertIn(r'\frac{F^{(m-1)}(a)}{(m-1)!}', section['body'])
+        self.assertGreaterEqual(section['body'].count(r'\['), 5)
+        self.assertIn("\\[\n", section['example']['prompt'])
+        self.assertIn(r'\frac{(1+2z)e^z}{z^2}', section['example']['prompt'])
+
+    def test_legacy_formulas_are_not_wrapped_in_nested_math(self):
+        h27 = json.loads((ROOT / 'data' / 'H27.json').read_text())
+        solution = next(x['solution_text'] for x in h27 if x['id'] == 'H27-ii')
+        self.assertIn(r'$f(x^*) \leq f(x_c)$', solution)
+        self.assertNotIn(r'$\textbf{', solution)
+        convex = (ROOT / 'templates' / 'knowledge_convex_function.html').read_text()
+        self.assertIn('<td>$x^3$</td>', convex)

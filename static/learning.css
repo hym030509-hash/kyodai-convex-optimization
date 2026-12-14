@@ -135,3 +135,19 @@
 
 .mk-chapter-group { display:grid; gap:4px; }
 .mk-chapter-group-title { padding:.5rem .6rem .2rem; margin:0; color:var(--mk-muted); font-size:.78rem; font-weight:700; letter-spacing:.03em; }
+.mk-structured-math > .mk-math + .mk-reading-heading { margin-top:1.25rem; }
+.mk-reading-heading { margin-bottom:.35rem; color:var(--mk-ink); }
+.mk-multiple-solutions { display:grid; gap:.8rem; }
+.mk-method { min-width:0; padding:.8rem .85rem; border:1px solid var(--mk-line); border-radius:8px; background:#fff; }
+.mk-method > h4,.mk-method > h5 { margin:0 0 .5rem; color:#194caa; font-size:1rem; }
+.mk-method-compare { margin:0; padding:.7rem .8rem; border-left:3px solid #8db6e5; background:#f2f7ff; }
+.mk-chapter-practice { display:inline-flex; align-items:center; min-height:44px; margin-top:.45rem; color:#194caa; font-weight:700; }
+.mk-question-badges { display:flex; flex-wrap:wrap; gap:.4rem; margin:.25rem 0 .5rem; }
+.mk-question-badges span { color:#173f8c; background:#e2edff; border:1px solid #c9daf6; border-radius:1rem; padding:.14rem .6rem; font-size:.8rem; font-weight:700; }
+.mk-question-parts { padding-inline-start:1.65rem; margin:.5rem 0; }
+.mk-question-parts > li + li { margin-top:.45rem; }
+@media (max-width: 620px) {
+  .mk-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .mk-controls > div:first-child, .mk-controls > button { grid-column:1 / -1; }
+  .mk-controls select { min-width:0; }
+}

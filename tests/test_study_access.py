@@ -125,6 +125,7 @@ class StudyAccessTest(unittest.TestCase):
             self.assertEqual(guest.get(f"{prefix}/ode/practice").status_code, 200)
             self.signup_and_login(a, "practice-a", "/ode?mode=unseen#practice")
             self.signup_and_login(b, "practice-b", "/complex-functions")
+            total = a.get(f"{prefix}/ode").json()["total"]
             question = a.get(f"{prefix}/ode/practice").json()["problem"]
             problem_id = question["id"]
             self.assertEqual(a.get(f"{prefix}/ode/practice?mode=review").json()["problem"], None)
@@ -133,7 +134,7 @@ class StudyAccessTest(unittest.TestCase):
             saved = a.post(f"{records}/ode/{problem_id}", data={"state": "review"}).json()
             self.assertEqual(saved["review"], 1)
             self.assertEqual(a.get(f"{prefix}/ode/practice?mode=review").json()["problem"]["id"], problem_id)
-            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=unseen").json()["total"], 23)
+            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=unseen").json()["total"], total - 1)
             self.assertEqual(b.get(f"{records}/ode").json()["records"], {})
             self.assertIsNone(b.get(f"{prefix}/ode/practice?mode=review").json()["problem"])
             self.assertEqual(a.post(f"{records}/ode/{problem_id}", data={"state":"solved"}).json()["solved"], 1)
@@ -142,7 +143,7 @@ class StudyAccessTest(unittest.TestCase):
             self.assertEqual(result["learning"][0]["solved"], 1)
             self.assertEqual(result["learning"][0]["review"], 0)
             self.assertEqual(a.post(f"{records}/ode/{problem_id}", data={"state":"clear"}).json()["records"], {})
-            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=unseen").json()["total"], 24)
+            self.assertEqual(a.get(f"{prefix}/ode/practice?mode=unseen").json()["total"], total)
             self.assertEqual(a.get(f"{records}/ode").headers["Cache-Control"], "private, no-store")
 
     def test_legacy_shared_wrong_answers_are_preserved_not_attributed(self):

@@ -7,6 +7,8 @@
   const status = find("module-status");
   const retry = find("retry-module");
   const select = find("practice-topic");
+  const kind = find("practice-kind");
+  const form = find("practice-form");
   const draw = find("draw-practice");
   const practiceStatus = find("practice-status");
   const result = find("practice-result");
@@ -19,7 +21,7 @@
   let recordData = null;
   let content, state = {}, mathQueue = Promise.resolve();
   login.href = "/login?" + new URLSearchParams({next:location.pathname + location.search + "#practice"});
-  const storageKey = "learning-practice:" + name + ":1";
+  const storageKey = "learning-practice:" + name + ":types1";
   try { state = JSON.parse(sessionStorage.getItem(storageKey)) || {}; } catch (_) {}
   if (typeof state !== "object" || Array.isArray(state)) state = {};
 
@@ -54,6 +56,45 @@
     return mathQueue;
   }
 
+  function mathBlocks(text, headingLevel = "h4") {
+    const block = element("div", undefined, "mk-structured-math");
+    let buffer = [];
+    const flush = () => {
+      const lines = buffer.join("\n").trim();
+      if (lines) block.append(element("div", lines, "mk-math"));
+      buffer = [];
+    };
+    for (const line of text.split("\n")) {
+      const heading = /^【([^】]+)】\s*$/.exec(line);
+      if (heading) {
+        flush();
+        block.append(element(headingLevel, heading[1], "mk-reading-heading"));
+      } else buffer.push(line);
+    }
+    flush();
+    return block;
+  }
+
+  function workedSolution(item, label, headingLevel = "h5") {
+    if (!item.alternate) return solution(item.solution, label);
+    const details = element("details", undefined, "mk-solution");
+    const body = element("div", undefined, "mk-multiple-solutions");
+    for (const [number, title, text] of [
+      ["1", item.method || "基本の解法", item.solution],
+      ["2", item.alternate.title, item.alternate.body],
+    ]) {
+      const part = element("section", undefined, "mk-method");
+      part.append(element(headingLevel, "解法 " + number + "｜" + title), mathBlocks(text, headingLevel === "h5" ? "h6" : "h5"));
+      body.append(part);
+    }
+    if (item.compare) body.append(element("p", item.compare, "mk-math mk-method-compare"));
+    details.append(element("summary", label + "（2通り）"), body);
+    details.addEventListener("toggle", () => {
+      if (details.open) renderMath(body);
+    });
+    return details;
+  }
+
   function solution(text, label) {
     const details = element("details", undefined, "mk-solution");
     const body = element("div", text, "mk-math");
@@ -62,6 +103,28 @@
       if (details.open) renderMath(body);
     });
     return details;
+  }
+
+  function questionPrompt(problem) {
+    const shell = element("div", undefined, "mk-math");
+    if (problem.format !== "multi") {
+      shell.textContent = problem.prompt;
+      return shell;
+    }
+    const parts = problem.prompt.split(/^[ \t]*[（(](\d+)[）)][ \t]*/m);
+    if (parts.length < 5) {
+      shell.textContent = problem.prompt;
+      return shell;
+    }
+    if (parts[0].trim()) shell.append(element("p", parts[0].trim()));
+    const list = element("ol", undefined, "mk-question-parts");
+    for (let i = 1; i < parts.length; i += 2) {
+      const part = element("li", parts[i + 1].trim());
+      part.value = Number(parts[i]);
+      list.append(part);
+    }
+    shell.append(list);
+    return shell;
   }
 
   async function request(url, options) {
@@ -153,11 +216,14 @@
   }
 
   const chapterTitle = section => section.title.replace(/^\d+\.\s*/, "");
+  const chapterId = (section, index) => section.anchor || "lesson-" + (index + 1);
+  const chapterBadge = (sections, index) =>
+    sections[index].anchor === "intro" ? "導入" :
+      String(index + (sections[0].anchor === "intro" ? 0 : 1)).padStart(2, "0");
   let renderedChapter = -1;
 
   function chapterFromHash(sections) {
-    const match = /^#lesson-(\d+)$/.exec(location.hash);
-    const index = match ? Number(match[1]) - 1 : -1;
+    const index = sections.findIndex((section, i) => "#" + chapterId(section, i) === location.hash);
     if (index >= 0 && index < sections.length) return index;
     if (name === "optimization") {
       const old = {"#prerequisites": "入門", "#theory": "入門", "#algorithms": "ユークリッド空間", "#advanced": "リーマン多様体"};
@@ -169,7 +235,7 @@
 
   function scrollToChapter(index, moveFocus) {
     requestAnimationFrame(() => {
-      const article = find("lesson-" + (index + 1));
+      const article = find(chapterId(content.sections[index], index));
       if (!article) return;
       if (moveFocus) article.querySelector("h3")?.focus({preventScroll:true});
       const target = window.matchMedia("(max-width: 820px)").matches
@@ -202,8 +268,8 @@
           picker.append(optionList);
         }
       }
-      const title = String(i + 1).padStart(2,"0") + "　" + chapterTitle(section);
-      const hash = "#lesson-" + (i + 1);
+      const title = chapterBadge(sections, i) + "　" + chapterTitle(section);
+      const hash = "#" + chapterId(section, i);
       const link = element("a", title);
       link.href = hash;
       linkList.append(link);
@@ -220,10 +286,13 @@
     const section = sections[index];
     if (!section) return;
     const list = find("lesson-list");
-    const id = "lesson-" + (index + 1);
+    const id = chapterId(section, index);
     const hash = "#" + id;
     find("chapter-select").value = hash;
-    find("chapter-position").textContent = (index + 1) + " / " + sections.length + " 章";
+    const badge = chapterBadge(sections, index);
+    const total = sections.length - (sections[0].anchor === "intro" ? 1 : 0);
+    find("chapter-position").textContent = badge === "導入" ? "導入 / 本編 " + total + " 章" :
+      Number(badge) + " / " + total + " 章";
     for (const link of find("topic-nav").querySelectorAll("a")) {
       if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -237,12 +306,12 @@
     const title = chapterTitle(section);
     const header = element("h3");
     header.tabIndex = -1;
-    header.append(element("span", String(index + 1).padStart(2,"0"), "mk-section-number"),
+    header.append(element("span", badge, "mk-section-number"),
       document.createTextNode(title));
     const example = element("section", undefined, "mk-example");
-    const lesson = element("div", section.body, "mk-math");
+    const lesson = section.structured ? mathBlocks(section.body) : element("div", section.body, "mk-math");
     const prompt = element("div", section.example.prompt, "mk-math");
-    example.append(element("h4", "例題"), prompt, solution(section.example.solution, "例題の解答を見る"));
+    example.append(element("h4", "例題"), prompt, workedSolution(section.example, "例題の解答を見る"));
     card.append(header);
     // Course content selects an illustration by key, never by an arbitrary URL.
     const diagram = section.figure;
@@ -269,12 +338,23 @@
       card.append(solution(section.checkpoint.solution, section.checkpoint.prompt));
     }
     card.append(example);
+    if (name === "ode" && content.topics.some(topic => topic.name === section.title)) {
+      const practice = element("a", "この章の問題を練習する →", "mk-chapter-practice");
+      practice.href = "#practice";
+      practice.addEventListener("click", event => {
+        if (select.disabled) { event.preventDefault(); return; }
+        select.value = section.title;
+        resetDisplay();
+        setProgress();
+      });
+      card.append(practice);
+    }
     const pager = element("nav", undefined, "mk-chapter-pager");
     pager.setAttribute("aria-label", "前後の章");
     for (const [neighbor, label] of [[index - 1, "← 前の章"], [index + 1, "次の章 →"]]) {
       if (!sections[neighbor]) continue;
       const link = element("a", label);
-      link.href = "#lesson-" + (neighbor + 1);
+      link.href = "#" + chapterId(sections[neighbor], neighbor);
       link.setAttribute("aria-label", label + "：" + chapterTitle(sections[neighbor]));
       pager.append(link);
     }
@@ -301,13 +381,22 @@
 
   function queue() {
     const group = select.selectedIndex === 0 ? "all" : "topic:" + select.value;
-    const key = mode.value === "all" ? group : mode.value + ":" + group;
+    const key = [mode.value, kind.value, form.value, group].join(":");
     if (!Array.isArray(state[key]?.seen)) state[key] = {seen: [], last: ""};
     return state[key];
   }
 
   function selectedTotal() {
-    return select.value ? content.topics.find(x => x.name === select.value)?.count ?? 0 : content.total;
+    return content.facets.filter(row =>
+      (!select.value || row.topic === select.value) &&
+      (kind.value === "all" || row.kind === kind.value) &&
+      (form.value === "all" || row.format === form.value)
+    ).reduce((total, row) => total + row.count, 0);
+  }
+
+  function setBusy(busy) {
+    draw.disabled = busy;
+    for (const filter of [select, mode, kind, form]) filter.disabled = busy;
   }
 
   function setProgress() {
@@ -368,8 +457,7 @@
       buttons.push([button, key]);
       button.addEventListener("click", async () => {
         for (const [pageButton] of buttons) pageButton.disabled = true;
-        draw.disabled = true;
-        select.disabled = mode.disabled = true;
+        setBusy(true);
         try {
           const body = new URLSearchParams({state:key});
           recordData = await request(recordEndpoint + "/" + encodeURIComponent(p.id), {method:"POST", body});
@@ -391,7 +479,7 @@
           }
         } finally {
           for (const [pageButton] of buttons) pageButton.disabled = false;
-          draw.disabled = select.disabled = mode.disabled = false;
+          setBusy(false);
         }
       });
       group.append(button);
@@ -404,10 +492,14 @@
     resetDisplay();
     const panel = element("article", undefined, "mk-problem");
     const heading = element("h3", (p.category || p.topic) + "：演習問題");
+    const badges = element("p", undefined, "mk-question-badges");
+    badges.append(element("span", {calculation:"計算", derivation:"導出", proof:"証明"}[p.kind]),
+      element("span", p.format === "multi" ? "小問つきの大問" : "単問"));
     if (p.category && p.category !== p.topic) panel.append(element("p", p.topic, "mk-muted"));
-    const prompt = element("div", p.prompt, "mk-math");
+    const prompt = questionPrompt(p);
     panel.prepend(heading);
-    panel.append(prompt, solution(p.solution, "演習問題の解答を見る"));
+    heading.after(badges);
+    panel.append(prompt, workedSolution(p, "演習問題の解答を見る", "h4"));
     if (account) panel.append(...rating(p));
     result.append(panel);
     result.hidden = false;
@@ -417,18 +509,20 @@
 
   async function newProblem() {
     const q = queue();
-    draw.disabled = select.disabled = mode.disabled = true;
+    setBusy(true);
     practiceStatus.textContent = "問題を選んでいます…";
     practiceStatus.classList.remove("mk-error");
     try {
-      const params = new URLSearchParams({topic: select.value, seen: q.seen.join(","), previous: q.last, mode: mode.value});
+      const params = new URLSearchParams({topic: select.value, seen: q.seen.join(","), previous: q.last,
+        mode: mode.value, kind: kind.value, form: form.value});
       const response = await request(endpoint + "/practice?" + params);
       q.total = response.total;
       if (!response.problem) {
         resetDisplay();
         setProgress();
-        practiceStatus.textContent = mode.value === "review" ? "この範囲に要復習の問題はありません。"
-          : "この範囲の問題はすべて記録済みです。";
+        practiceStatus.textContent = !selectedTotal() ? "この組み合わせの問題はまだありません。条件を変えてください。"
+          : mode.value === "review" ? "この条件に要復習の問題はありません。"
+          : "この条件の問題はすべて記録済みです。";
         return;
       }
       if (response.restarted) q.seen = [];
@@ -444,7 +538,7 @@
         : "問題を読み込めませんでした。もう一度お試しください。";
       practiceStatus.classList.add("mk-error");
     } finally {
-      draw.disabled = select.disabled = mode.disabled = false;
+      setBusy(false);
     }
   }
 
@@ -458,8 +552,10 @@
       find("module-content").hidden = false;
       renderLessons(content.sections);
       renderReferences(content.references);
+      const count = item => content.facets.filter(row => row.kind === item).reduce((n, row) => n + row.count, 0);
       find("bank-summary").textContent =
-        `全${content.total}問。選んだ範囲で一巡するまで同じ問題は出ません。`;
+        "全" + content.total + "問（計算 " + count("calculation") + "・導出 " + count("derivation") +
+        "・証明 " + count("proof") + "）。選んだ条件で一巡するまで同じ問題は出ません。";
       select.replaceChildren(element("option", "すべての分野"));
       select.firstChild.value = "";
       for (const topic of content.topics) {
@@ -471,10 +567,10 @@
       if (account) {
         const preferred = new URLSearchParams(location.search).get("mode");
         if (preferred === "unseen" || preferred === "review") mode.value = preferred;
-        draw.disabled = mode.disabled = select.disabled = true;
+        setBusy(true);
         try { recordData = await request(recordEndpoint); displayRecord(); }
         catch (error) { if (error.status === 401) signInAgain(); }
-        finally { draw.disabled = mode.disabled = select.disabled = false; }
+        finally { setBusy(false); }
       }
       setProgress();
       status.textContent = "";
@@ -500,7 +596,7 @@
     scrollToChapter(index, true);
   });
   draw.addEventListener("click", newProblem);
-  for (const filter of [select, mode]) filter.addEventListener("change", () => { resetDisplay(); setProgress(); });
+  for (const filter of [select, mode, kind, form]) filter.addEventListener("change", () => { resetDisplay(); setProgress(); });
   retry.addEventListener("click", load);
   load();
 })();

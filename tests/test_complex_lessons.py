@@ -15,16 +15,16 @@ class ComplexLessonsTest(unittest.TestCase):
     def test_chapters_and_original_practice_ids(self):
         course = learning.course("complex")
         self.assertEqual(len(course["sections"]), 10)
-        self.assertEqual(len(course["problems"]), 32)
+        self.assertGreater(len(course["problems"]), 32)
         self.assertEqual(
-            [p["id"] for p in course["problems"]],
+            [p["id"] for p in course["problems"][:32]],
             [f"cx-{n:02d}" for n in range(1, 33)],
         )
         overview = learning.overview("complex")
-        self.assertEqual(overview["total"], 32)
+        self.assertEqual(overview["total"], len(course["problems"]))
         for title in ("複素フーリエ級数", "ラプラス変換"):
-            self.assertIn({"name": title, "count": 3}, overview["topics"])
-            self.assertEqual(learning.draw("complex", topic=title)["problem"]["topic"], title)
+            self.assertGreaterEqual(next(t["count"] for t in overview["topics"] if t["name"] == title), 3)
+            self.assertEqual(learning.practice_topic(learning.draw("complex", topic=title)["problem"]), title)
 
     def test_figures_have_valid_svg_assets_and_accessible_descriptions(self):
         overview = learning.overview("complex")

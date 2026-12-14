@@ -22,7 +22,7 @@
         "keywords":["ラグランジュ乗数の導出"],
         "difficulty":"1",
         "problem_text":"$x\\in S$ かつ $\\bar{y}(x)=x$ であるとき，$x$ は問題 $\\text{(P)}$ の最適解であることを示せ。",
-        "solution_text": "$\\textbf{① 文は P の最適解 $x^*$ に対して，任意の実行可能解 $x_c$ について $f(x^*) \\leq f(x_c)$ が成り立つことを示せ。}$\n\n$\\textbf{② P は凸計画問題であり，さらに $x$ が KKT 条件を満たすとする。}$\n\nラグランジュ乗数を $\\lambda$ とするとき，問題 $P$ の KKT 条件は\n\n\\[\n\\begin{cases}\n\\nabla f(x)+\\lambda a=0 \\\\\na^Tx-b=0\n\\end{cases}\n\\]\n\nである。",
+        "solution_text": "① 文は $P$ の最適解 $x^*$ に対して，任意の実行可能解 $x_c$ について $f(x^*) \\leq f(x_c)$ が成り立つことを示せ。\n\n② $P$ は凸計画問題であり，さらに $x$ が KKT 条件を満たすとする。\n\nラグランジュ乗数を $\\lambda$ とするとき，問題 $P$ の KKT 条件は\n\n\\[\n\\begin{cases}\n\\nabla f(x)+\\lambda a=0 \\\\\na^Tx-b=0\n\\end{cases}\n\\]\n\nである。",
         "latex_source":"H27.tex"
 
     },
