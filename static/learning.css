@@ -132,3 +132,6 @@
   .mk-chapter-picker select { min-height:44px; min-width:0; width:100%; border:1px solid var(--mk-line); background:#fff; border-radius:7px; font:inherit; padding:.3rem .5rem; color:var(--mk-ink); }
   .mk-chapter-layout { scroll-margin-top:20px; }
 }
+
+.mk-chapter-group { display:grid; gap:4px; }
+.mk-chapter-group-title { padding:.5rem .6rem .2rem; margin:0; color:var(--mk-muted); font-size:.78rem; font-weight:700; letter-spacing:.03em; }

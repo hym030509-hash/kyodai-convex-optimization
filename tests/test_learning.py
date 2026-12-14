@@ -66,6 +66,33 @@ class LearningModulesTest(unittest.TestCase):
                     self.assertTrue(section["example"]["prompt"] and section["example"]["solution"])
             self.assertEqual(c.get("/api/learning/unknown").status_code, 404)
 
+    def test_optimization_chapters_and_retained_library(self):
+        with TestClient(self.app, base_url="https://study.test") as c:
+            r = c.get("/knowledge")
+            self.assertIn('data-module="optimization"', r.text)
+            self.assertIn('href="/knowledge/library"', r.text)
+            self.assertIn('href="/knowledge" aria-current="page"', r.text)
+            self.assertEqual(r.headers["Cache-Control"], "private, no-store")
+            self.assertIn('href="/knowledge/euclidean-kkt"', c.get("/knowledge/library").text)
+            self.assertEqual(c.get("/knowledge/riemannian-gradient").status_code, 200)
+            endpoint = "/api/learning/optimization"
+            payload = c.get(endpoint).json()
+            self.assertEqual(Counter(x["group"] for x in payload["sections"]),
+                             {"入門": 1, "ユークリッド空間": 9, "リーマン多様体": 8, "まとめ": 1})
+            self.assertEqual(payload["total"], 17)
+            self.assertEqual(c.get(endpoint + "/practice?mode=review").status_code, 401)
+            ids = set()
+            for t in payload["topics"]:
+                drawn = c.get(endpoint + "/practice", params={"topic": t["name"]}).json()["problem"]
+                self.assertEqual(drawn["topic"], t["name"])
+                self.assertRegex(drawn["id"], r"^opt-[er]\d{2}$")
+                self.assertNotIn(drawn["id"], ids)
+                self.assertIn("$", drawn["prompt"])
+                self.assertNotRegex(drawn["prompt"], r"^(同じ|上の|前の)")
+                self.assertTrue(drawn["solution"])
+                ids.add(drawn["id"])
+            self.assertEqual(len(ids), payload["total"])
+
     def test_draw_exhaustion_filtering_and_uniqueness(self):
         with TestClient(self.app, base_url="https://study.test") as c:
             for name in ["ode", "complex"]:

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const name = document.body.dataset.module;
-  if (!["ode", "complex"].includes(name)) return;
+  if (!["ode", "complex", "optimization"].includes(name)) return;
   const endpoint = "/api/learning/" + name;
   const find = id => document.getElementById(id);
   const status = find("module-status");
@@ -158,7 +158,13 @@
   function chapterFromHash(sections) {
     const match = /^#lesson-(\d+)$/.exec(location.hash);
     const index = match ? Number(match[1]) - 1 : -1;
-    return index >= 0 && index < sections.length ? index : -1;
+    if (index >= 0 && index < sections.length) return index;
+    if (name === "optimization") {
+      const old = {"#prerequisites": "入門", "#theory": "入門", "#algorithms": "ユークリッド空間", "#advanced": "リーマン多様体"};
+      const group = old[location.hash];
+      if (group) return sections.findIndex(section => section.group === group);
+    }
+    return -1;
   }
 
   function scrollToChapter(index, moveFocus) {
@@ -177,15 +183,33 @@
     const picker = find("chapter-select");
     sidebar.replaceChildren();
     picker.replaceChildren();
+    let activeGroup;
+    let linkList = sidebar, optionList = picker;
     for (const [i, section] of sections.entries()) {
+      if (section.group !== activeGroup) {
+        activeGroup = section.group;
+        linkList = sidebar;
+        optionList = picker;
+        if (activeGroup) {
+          const label = element("p", activeGroup, "mk-chapter-group-title");
+          label.id = "chapter-group-" + i;
+          linkList = element("div", undefined, "mk-chapter-group");
+          linkList.setAttribute("role", "group");
+          linkList.setAttribute("aria-labelledby", label.id);
+          sidebar.append(label, linkList);
+          optionList = element("optgroup");
+          optionList.label = activeGroup;
+          picker.append(optionList);
+        }
+      }
       const title = String(i + 1).padStart(2,"0") + "　" + chapterTitle(section);
       const hash = "#lesson-" + (i + 1);
       const link = element("a", title);
       link.href = hash;
-      sidebar.append(link);
+      linkList.append(link);
       const option = element("option", title);
       option.value = hash;
-      picker.append(option);
+      optionList.append(option);
     }
     const requested = chapterFromHash(sections);
     displayChapter(sections, Math.max(0, requested));

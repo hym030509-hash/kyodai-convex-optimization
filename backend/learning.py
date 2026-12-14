@@ -10,11 +10,12 @@ from fastapi import HTTPException
 MODULES = {
     "ode": ("常微分方程", "01"),
     "complex": ("複素関数", "02"),
+    "optimization": ("連続最適化", "03"),
 }
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "learning-content"
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=len(MODULES))
 def course(name):
     if name not in MODULES:
         raise HTTPException(status_code=404, detail="Module not found")
