@@ -77,7 +77,7 @@
   function integralExplorer() {
     const panel = element("section", undefined, "mk-integral-demo");
     panel.append(element("h4", "円を動かしてから、留数を足す"));
-    panel.append(element("p", "被積分関数：1 / ((z − 1)(z − 3))。半径と進む向きを変えて、どの極が入るか確かめよう。"));
+    panel.append(element("p", "被積分関数：$\\frac{1}{(z-1)(z-3)}$。半径と進む向きを変えて、どの極が入るか確かめよう。"));
     const controls = element("div", undefined, "mk-demo-controls");
     function select(label, entries, initial) {
       const wrap = element("label", label);
@@ -110,7 +110,7 @@
     svg.append(title, contour, node("path", {d:"M38 121H403 M182 231V11", fill:"none", stroke:"#718096"}),
       arrow, p1, p3, node("text",{x:165,y:142},"0"), node("text",{x:203,y:145},"1"),
       node("text",{x:254,y:145},"3"), node("text",{x:338,y:111},"Re z"));
-    const result = element("p", undefined, "mk-demo-result");
+    const result = element("p", undefined, "mk-demo-result mk-math");
     result.setAttribute("aria-live", "polite");
     function update() {
       const r = Number(radius.value);
@@ -124,12 +124,15 @@
         pole.setAttribute("fill", r > x ? "#963c22" : (r === x ? "#ffb65c" : "#fff"));
       }
       const explanation = r === 1 || r === 3
-        ? "極 z = " + r + " が経路上。通常の積分としては扱えず、留数定理はそのまま使えない。"
-        : r < 1 ? "内側に極なし。積分は 0。"
-        : r < 3 ? "内側の極は z = 1 のみ。留数は −1/2。積分は " + (clockwise ? "πi。" : "−πi。")
-        : "極 z = 1 と z = 3 が内側。留数 −1/2 と 1/2 が打ち消し合い、積分は 0。";
-      title.textContent = "半径 " + r + "、" + (clockwise ? "時計回り。" : "反時計回り。") + explanation;
+        ? "極 $z=" + r + "$ が経路上。通常の積分としては扱えず、留数定理はそのまま使えない。"
+        : r < 1 ? "内側に極なし。積分は $0$。"
+        : r < 3 ? "内側の極は $z=1$ のみ。留数は $-\\tfrac12$。積分は " + (clockwise ? "$\\pi i$。" : "$-\\pi i$。")
+        : "極 $z=1$ と $z=3$ が内側。留数 $-\\tfrac12$ と $\\tfrac12$ が打ち消し合い、積分は $0$。";
+      title.textContent = "半径 " + r + (clockwise ? "、時計回り。" : "、反時計回り。");
+      if (result.isConnected && typeof window.MathJax?.typesetClear === "function") window.MathJax.typesetClear([result]);
       result.textContent = explanation;
+      if (result.isConnected) renderMath(result);
+
     }
     radius.addEventListener("change", update);
     direction.addEventListener("change", update);
@@ -149,56 +152,110 @@
     return guide;
   }
 
+  const chapterTitle = section => section.title.replace(/^\d+\.\s*/, "");
+  let renderedChapter = -1;
+
+  function chapterFromHash(sections) {
+    const match = /^#lesson-(\d+)$/.exec(location.hash);
+    const index = match ? Number(match[1]) - 1 : -1;
+    return index >= 0 && index < sections.length ? index : -1;
+  }
+
+  function scrollToChapter(index, moveFocus) {
+    requestAnimationFrame(() => {
+      const article = find("lesson-" + (index + 1));
+      if (!article) return;
+      if (moveFocus) article.querySelector("h3")?.focus({preventScroll:true});
+      const target = window.matchMedia("(max-width: 820px)").matches
+        ? article.closest(".mk-chapter-layout") : article;
+      target?.scrollIntoView({block:"start"});
+    });
+  }
+
   function renderLessons(sections) {
-    const nav = find("topic-nav");
-    const list = find("lesson-list");
-    nav.replaceChildren();
-    list.replaceChildren();
+    const sidebar = find("topic-nav");
+    const picker = find("chapter-select");
+    sidebar.replaceChildren();
+    picker.replaceChildren();
     for (const [i, section] of sections.entries()) {
-      const id = "lesson-" + (i + 1);
-      const title = section.title.replace(/^\d+\.\s*/, "");
-      const jump = element("a", title);
-      jump.href = "#" + id;
-      nav.append(jump);
-      const card = element("article", undefined, "mk-card");
-      card.id = id;
-      const header = element("h3");
-      header.append(element("span", String(i + 1).padStart(2,"0"), "mk-section-number"),
-        document.createTextNode(title));
-      const example = element("section", undefined, "mk-example");
-      const lesson = element("div", section.body, "mk-math");
-      const prompt = element("div", section.example.prompt, "mk-math");
-      example.append(element("h4", "例題"), prompt, solution(section.example.solution, "例題の解答を見る"));
-      card.append(header);
-      // Course content selects an illustration by key, never by an arbitrary URL.
-      const diagram = section.figure;
-      if (name === "complex" && diagram &&
-          ["paths", "annulus", "residue", "fourier", "laplace"].includes(diagram.key)) {
-        const figure = element("figure", undefined, "mk-course-figure");
-        const img = element("img");
-        img.src = "/static/complex-figures/" + diagram.key + ".svg";
-        img.alt = diagram.alt;
-        img.loading = "lazy";
-        img.width = 440;
-        img.height = 226;
-        figure.append(img, element("figcaption", diagram.caption));
-        card.append(figure);
-      }
-      card.append(lesson);
-      if (name === "complex" && Array.isArray(section.decision)) {
-        card.append(theoremGuide(section.decision));
-      }
-      if (name === "complex" && section.figure?.key === "residue") {
-        card.append(integralExplorer());
-      }
-      if (name === "complex" && section.checkpoint) {
-        card.append(solution(section.checkpoint.solution, section.checkpoint.prompt));
-      }
-      card.append(example);
-      list.append(card);
-      renderMath(lesson);
-      renderMath(prompt);
+      const title = String(i + 1).padStart(2,"0") + "　" + chapterTitle(section);
+      const hash = "#lesson-" + (i + 1);
+      const link = element("a", title);
+      link.href = hash;
+      sidebar.append(link);
+      const option = element("option", title);
+      option.value = hash;
+      picker.append(option);
     }
+    const requested = chapterFromHash(sections);
+    displayChapter(sections, Math.max(0, requested));
+    if (requested >= 0) scrollToChapter(requested, false);
+  }
+
+  function displayChapter(sections, index) {
+    const section = sections[index];
+    if (!section) return;
+    const list = find("lesson-list");
+    const id = "lesson-" + (index + 1);
+    const hash = "#" + id;
+    find("chapter-select").value = hash;
+    find("chapter-position").textContent = (index + 1) + " / " + sections.length + " 章";
+    for (const link of find("topic-nav").querySelectorAll("a")) {
+      if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    if (renderedChapter === index && find(id)) return;
+    renderedChapter = index;
+    if (typeof window.MathJax?.typesetClear === "function") window.MathJax.typesetClear([list]);
+    list.replaceChildren();
+    const card = element("article", undefined, "mk-card");
+    card.id = id;
+    const title = chapterTitle(section);
+    const header = element("h3");
+    header.tabIndex = -1;
+    header.append(element("span", String(index + 1).padStart(2,"0"), "mk-section-number"),
+      document.createTextNode(title));
+    const example = element("section", undefined, "mk-example");
+    const lesson = element("div", section.body, "mk-math");
+    const prompt = element("div", section.example.prompt, "mk-math");
+    example.append(element("h4", "例題"), prompt, solution(section.example.solution, "例題の解答を見る"));
+    card.append(header);
+    // Course content selects an illustration by key, never by an arbitrary URL.
+    const diagram = section.figure;
+    if (name === "complex" && diagram &&
+        ["paths", "annulus", "residue", "fourier", "laplace"].includes(diagram.key)) {
+      const figure = element("figure", undefined, "mk-course-figure");
+      const img = element("img");
+      img.src = "/static/complex-figures/" + diagram.key + ".svg";
+      img.alt = diagram.alt;
+      img.loading = "lazy";
+      img.width = 440;
+      img.height = 226;
+      figure.append(img, element("figcaption", diagram.caption, "mk-math"));
+      card.append(figure);
+    }
+    card.append(lesson);
+    if (name === "complex" && Array.isArray(section.decision)) {
+      card.append(theoremGuide(section.decision));
+    }
+    if (name === "complex" && section.figure?.key === "residue") {
+      card.append(integralExplorer());
+    }
+    if (name === "complex" && section.checkpoint) {
+      card.append(solution(section.checkpoint.solution, section.checkpoint.prompt));
+    }
+    card.append(example);
+    const pager = element("nav", undefined, "mk-chapter-pager");
+    pager.setAttribute("aria-label", "前後の章");
+    for (const [neighbor, label] of [[index - 1, "← 前の章"], [index + 1, "次の章 →"]]) {
+      if (!sections[neighbor]) continue;
+      const link = element("a", label);
+      link.href = "#lesson-" + (neighbor + 1);
+      link.setAttribute("aria-label", label + "：" + chapterTitle(sections[neighbor]));
+      pager.append(link);
+    }
+    list.append(card, pager);
+    renderMath(card);
   }
 
   function renderReferences(references) {
@@ -405,6 +462,19 @@
     }
   }
 
+  find("chapter-select").addEventListener("change", event => {
+    location.hash = event.target.value;
+  });
+  window.addEventListener("hashchange", () => {
+    if (!content) return;
+    const index = chapterFromHash(content.sections);
+    if (index < 0) {
+      if (!location.hash) displayChapter(content.sections, 0);
+      return;
+    }
+    displayChapter(content.sections, index);
+    scrollToChapter(index, true);
+  });
   draw.addEventListener("click", newProblem);
   for (const filter of [select, mode]) filter.addEventListener("change", () => { resetDisplay(); setProgress(); });
   retry.addEventListener("click", load);
