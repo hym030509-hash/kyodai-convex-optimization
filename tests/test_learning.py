@@ -73,7 +73,7 @@ class LearningModulesTest(unittest.TestCase):
                 lesson = c.get(endpoint).json()
                 bank = json.loads((Path(__file__).resolve().parents[1] / "learning-content" / f"{name}.json").read_text())
                 counts = Counter(p.get("category", p["topic"]) for p in bank["problems"])
-                self.assertEqual(len(counts), 8)
+                self.assertEqual(len(counts), 10 if name == "complex" else 8)
                 self.assertGreaterEqual(min(counts.values()), 3)
                 self.assertEqual({t["name"]:t["count"] for t in lesson["topics"]}, dict(counts))
                 self.assertEqual(len({p["prompt"] for p in bank["problems"]}), lesson["total"])

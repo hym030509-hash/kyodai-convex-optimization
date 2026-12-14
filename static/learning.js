@@ -94,7 +94,22 @@
       const lesson = element("div", section.body, "mk-math");
       const prompt = element("div", section.example.prompt, "mk-math");
       example.append(element("h4", "例題"), prompt, solution(section.example.solution, "例題の解答を見る"));
-      card.append(header, lesson, example);
+      card.append(header);
+      // Course content selects an illustration by key, never by an arbitrary URL.
+      const diagram = section.figure;
+      if (name === "complex" && diagram &&
+          ["paths", "annulus", "residue", "fourier", "laplace"].includes(diagram.key)) {
+        const figure = element("figure", undefined, "mk-course-figure");
+        const img = element("img");
+        img.src = "/static/complex-figures/" + diagram.key + ".svg";
+        img.alt = diagram.alt;
+        img.loading = "lazy";
+        img.width = 440;
+        img.height = 226;
+        figure.append(img, element("figcaption", diagram.caption));
+        card.append(figure);
+      }
+      card.append(lesson, example);
       list.append(card);
       renderMath(lesson);
       renderMath(prompt);

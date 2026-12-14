@@ -92,3 +92,8 @@
 .mk-rating .mk-button { background:#fff; color:var(--mk-blue); border-color:#aac2e6; }
 .mk-rating .mk-button[aria-pressed="true"], .mk-rating .mk-button:hover:not(:disabled) { background:#dceaff; color:#143674; }
 .mk-rating-status { margin:8px 0 0; color:var(--mk-copy); font-size:.93rem; }
+
+/* 複素関数: 図と説明を一つの読み物として表示する。 */
+.mk-course-figure { margin: 1rem 0 1.25rem; max-width: 36rem; }
+.mk-course-figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.mk-course-figure figcaption { margin-top: .5rem; font-size: .92rem; line-height: 1.55; color: #3b5063; }
