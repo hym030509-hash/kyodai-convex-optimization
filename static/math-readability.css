@@ -1,0 +1,17 @@
+/* Keep a long expression scrollable without widening the page or shrinking the text. */
+mjx-container[jax="CHTML"][display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .12em .25em;
+  scrollbar-width: thin;
+}
+@media (max-width: 820px) {
+  mjx-container[jax="CHTML"]:not([display="true"]) {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+}

@@ -223,7 +223,7 @@ function render(data) {
     const moduleList = byId("module-progress-list");
     moduleList.replaceChildren();
     for (const module of data.learning || []) {
-        const url = {ode:"/ode", complex:"/complex-functions"}[module.module];
+        const url = {ode:"/ode", complex:"/complex-functions", optimization:"/knowledge"}[module.module];
         if (!url) continue;
         const card = node("div", undefined, "year-progress-card module-progress-card");
         const heading = node("strong", module.title);

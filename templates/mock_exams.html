@@ -6,6 +6,7 @@
   <title>模擬問題 | 京大最適化学習サイト</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/study-ui.css?v=1">
+  <link rel="stylesheet" href="/static/math-readability.css">
   <style>
     .mock-head, .mock-card {
       box-sizing: border-box; padding: clamp(14px, 4vw, 28px);
@@ -55,6 +56,10 @@
     <p class="mock-note">数理工学・オペレーションズ・リサーチ</p>
     <h1>模擬問題</h1>
     <p>京大の過去問を参考に作成したオリジナル問題です。大学が出題した問題ではありません。</p>
+    <nav class="mock-jump" aria-label="模擬問題の回を選ぶ">
+      <a href="#mock-01">第1回：制約つき二次計画</a>
+      <a href="#mock-02">第2回：単体への射影</a>
+    </nav>
     <a class="mock-back" href="/problems-page">← 過去問一覧へ</a>
   </header>
   <article aria-labelledby="mock-01-title" id="mock-01">
@@ -145,6 +150,99 @@
           \end{cases}
         \]</div>
         <p>境界 \(t=0,2\) に隣り合う式を代入すると、それぞれ \(0,1\) で一致する。</p>
+      </details>
+    </section>
+  </article>
+
+  <article aria-labelledby="mock-02-title" id="mock-02">
+    <section class="mock-card">
+      <h2 id="mock-02-title">第2回：単体への射影とその安定性</h2>
+      <p class="mock-note">小問4問 · 演習の目安 40分 · 変分不等式、KKT条件、場合分け</p>
+      <p>予算 \(r\) を \(n\) 個の項目に非負の量として配分する。希望配分 \(a\) が実行可能とは限らないので、希望との差の二乗和が最小となる配分を求めたい。以下、\(n\ge 2\)、\(r&gt;0\)、\(a\in\mathbb R^n\) とする。</p>
+      <div class="mock-math">\[
+        C_r=\left\{x\in\mathbb R^n:\ x_i\ge 0\ (1\le i\le n),\ \sum_{i=1}^n x_i=r\right\},
+        \qquad P_r(a)=\operatorname*{arg\,min}_{x\in C_r}\frac{1}{2}\|x-a\|_2^2.
+      \]</div>
+    </section>
+    <nav class="mock-jump" aria-label="第2回の小問へ移動">
+      <a href="#mock-02-i">(i) 射影の特徴づけ</a>
+      <a href="#mock-02-ii">(ii) しきい値の導出</a>
+      <a href="#mock-02-iii">(iii) 予算による場合分け</a>
+      <a href="#mock-02-iv">(iv) 射影の安定性</a>
+    </nav>
+    <section id="mock-02-i" class="mock-card">
+      <h2>(i) 射影の特徴づけ</h2>
+      <p>\(P_r(a)\) が存在して一意であることを示せ。さらに \(p\in C_r\) が \(P_r(a)\) であるための必要十分条件が \(\langle a-p,x-p\rangle\le 0\)（すべての \(x\in C_r\)）であることを示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\((r/n,\ldots,r/n)\in C_r\) であり、各座標は \(0\le x_i\le r\) を満たす。したがって \(C_r\) は空でないコンパクト凸集合である。目的関数は連続なので最小値をとり、狭義凸なので、異なる二点が最適なら中点で値が下がる。よって解は一意である。</p>
+        <p>必要性：\(p\) が最適なら、凸性により \(p+t(x-p)\in C_r\)（\(0\le t\le 1\)）。この線分上で目的関数は \(t=0\) で最小なので、そこでの右微分 \(\langle p-a,x-p\rangle\) は非負である。</p>
+        <p>十分性：条件を仮定して二乗を展開する。右辺の二項はいずれも非負なので、\(p\) が最適である。</p>
+        <div class="mock-math">\[
+          \frac{1}{2}\|x-a\|_2^2-\frac{1}{2}\|p-a\|_2^2
+          =\langle p-a,x-p\rangle+\frac{1}{2}\|x-p\|_2^2.
+        \]</div>
+      </details>
+    </section>
+    <section id="mock-02-ii" class="mock-card">
+      <h2>(ii) しきい値の導出</h2>
+      <p>KKT条件を用い、\(p_i=\max(a_i-\lambda,0)\) と書けることを示せ。和の制約を満たす \(\lambda\in\mathbb R\) は一意であることも示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>等式制約に \(\lambda\in\mathbb R\)、不等式 \(-x_i\le 0\) に \(\mu_i\ge 0\) を対応させる。目的関数は凸、制約はアフィンで、\((r/n,\ldots,r/n)\) がすべての不等式を厳密に満たすので、Slater条件によりKKT条件は必要十分である。</p>
+        <div class="mock-math">\[
+          p_i-a_i+\lambda-\mu_i=0,\qquad
+          p_i\ge 0,\qquad \mu_i\ge 0,\qquad \mu_i p_i=0,\qquad
+          \sum_{i=1}^n p_i=r.
+        \]</div>
+        <p>\(p_i&gt;0\) なら \(\mu_i=0\) より \(p_i=a_i-\lambda\)。\(p_i=0\) なら \(\mu_i=\lambda-a_i\ge 0\) より \(a_i\le\lambda\)。したがって \(p_i=\max(a_i-\lambda,0)\) である。</p>
+        <p>\(S(\lambda)=\sum_i\max(a_i-\lambda,0)\) は連続である。\(M=\max_i a_i\) に対して \(S(M)=0\)、\(\lambda\to-\infty\) で \(S(\lambda)\to\infty\)。さらに \(\lambda&lt;M\) では最大成分に対応する項が厳密に減少し、残りも非増加である。よって \(r&gt;0\) を満たす解 \(\lambda&lt;M\) はただ一つである。</p>
+        <p class="mock-note">非負制約のない場合は全成分から同じ量を引くだけ。非負制約がある場合は、負になる成分をゼロにし、残る成分だけで合計を合わせる。</p>
+      </details>
+    </section>
+    <section id="mock-02-iii" class="mock-card">
+      <h2>(iii) 予算による場合分け</h2>
+      <p>\(a=(3,2,0)^{\mathsf T}\) とする。すべての \(r&gt;0\) に対して \(P_r(a)\) を求め、正となる成分が切り替わる境界を確かめよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>(ii) のしきい値を使うと、\(\lambda\) が \(2\) を下回ると第2成分が、\(0\) を下回ると第3成分が正になる。境界での予算は \(S(2)=1\)、\(S(0)=5\) である。それぞれの区間で正の成分だけを足して \(r\) とおく。</p>
+        <div class="mock-math">\[
+          \lambda=
+          \begin{cases}
+            3-r &amp; (0&lt;r\le 1),\\
+            \dfrac{5-r}{2} &amp; (1&lt;r\le 5),\\
+            \dfrac{5-r}{3} &amp; (r&gt;5).
+          \end{cases}
+        \]</div>
+        <div class="mock-math">\[
+          P_r(a)=
+          \begin{cases}
+            (r,0,0)^{\mathsf T} &amp; (0&lt;r\le 1),\\
+            \left(\dfrac{r+1}{2},\dfrac{r-1}{2},0\right)^{\mathsf T} &amp; (1&lt;r\le 5),\\
+            \left(\dfrac{r+4}{3},\dfrac{r+1}{3},\dfrac{r-5}{3}\right)^{\mathsf T} &amp; (r&gt;5).
+          \end{cases}
+        \]</div>
+        <p>\(r=1\) では第2成分はまだゼロで、隣の式に代入しても \((1,0,0)^{\mathsf T}\)。\(r=5\) では第3成分はまだゼロで、両側の式は \((3,2,0)^{\mathsf T}\) で一致する。</p>
+      </details>
+    </section>
+    <section id="mock-02-iv" class="mock-card">
+      <h2>(iv) 射影の安定性</h2>
+      <p>\(r\) を固定する。任意の \(a,b\in\mathbb R^n\) について、次の不等式を (i) から導け。</p>
+      <div class="mock-math">\[
+        \|P_r(a)-P_r(b)\|_2^2
+        \le \langle a-b,P_r(a)-P_r(b)\rangle .
+      \]</div>
+      <p>さらに \(P_r\) が \(1\)-Lipschitzであることを示し、定数 \(1\) が改善できない例を挙げよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\(p=P_r(a)\)、\(q=P_r(b)\) とする。(i) で \(p\) に対する比較点を \(q\)、\(q\) に対する比較点を \(p\) に選ぶ。同じ集合 \(C_r\) に属するため、どちらも比較点として使える。</p>
+        <div class="mock-math">\[
+          \langle a-p,q-p\rangle\le 0,\qquad
+          \langle b-q,p-q\rangle\le 0.
+        \]</div>
+        <p>これらを足すと \(\|p-q\|_2^2-\langle a-b,p-q\rangle\le 0\) を得る。Cauchy–Schwarzの不等式で \(\|p-q\|_2^2\le\|a-b\|_2\|p-q\|_2\)。\(p=q\) なら自明で、そうでなければ \(\|p-q\|_2\) で割って \(\|p-q\|_2\le\|a-b\|_2\) が従う。</p>
+        <p>例えば \(a=(r,0,\ldots,0)^{\mathsf T}\)、\(b=(0,r,0,\ldots,0)^{\mathsf T}\) は異なる実行可能点なので、射影はそれぞれ自身に等しい。このとき距離は変わらず、定数を \(1\) 未満にはできない。</p>
+        <p class="mock-note">希望配分に測定誤差が入っても、予算を固定したとき、補正後の配分同士の距離が入力の誤差より大きくなることはない。どの成分がゼロになるかが変わっても、この評価は成り立つ。</p>
       </details>
     </section>
   </article>

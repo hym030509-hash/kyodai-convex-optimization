@@ -70,7 +70,8 @@ app.add_middleware(
 LOGIN_DUMMY_HASH = bcrypt.hashpw(secrets.token_bytes(32), bcrypt.gensalt())
 
 PRIVATE_EXACT = {
-    "/problems-page", "/mock-exams", "/problems", "/metadata", "/mypage", "/study-dashboard",
+    "/mock-exams",
+    "/problems-page", "/problems", "/metadata", "/mypage", "/study-dashboard",
     "/my-mistakes", "/mypage-stats", "/year-progress", "/recent-solved",
     "/login", "/register", "/logout",
 }
@@ -305,7 +306,7 @@ def safe_destination(value: str | None) -> str:
         return "/mypage"
     if target.scheme or target.netloc:
         return "/mypage"
-    if target.path not in {"/", "/mypage", "/problems-page", "/mock-exams", "/ode", "/complex-functions"} and not re.fullmatch(
+    if target.path not in {"/", "/mypage", "/problems-page", "/mock-exams", "/ode", "/complex-functions", "/knowledge", "/knowledge/library"} and not re.fullmatch(
         r"/problem/[^/]+", target.path
     ):
         return "/mypage"
@@ -613,12 +614,14 @@ def site_html(content, headers=None, active=None):
     # All existing navigation headers share this link. Limit insertion to
     # the first occurrence so a separate learning-page CTA is not altered.
     links = []
-    for name, (label, _) in learning.MODULES.items():
-        path = "/ode" if name == "ode" else "/complex-functions"
+    for name, path in (("ode", "/ode"), ("complex", "/complex-functions")):
+        label = learning.MODULES[name][0]
         current = ' aria-current="page"' if active == name else ""
         links.append(f'<a class="module-nav-link" href="{path}"{current}>{label}</a>')
+    knowledge = ('<a href="/knowledge" aria-current="page">基礎知識</a>'
+                 if active == "optimization" else NAV_KNOWLEDGE)
     return HTMLResponse(
-        content.replace(NAV_KNOWLEDGE, "\n    ".join([NAV_KNOWLEDGE, *links]), 1),
+        content.replace(NAV_KNOWLEDGE, "\n    ".join([knowledge, *links]), 1),
         headers=headers,
     )
 
@@ -630,6 +633,8 @@ def module_page(name, request):
     template = (TEMPLATES_DIR / "learning_module.html").read_text(encoding="utf-8")
     return site_html(template.replace("{{MODULE}}", name).replace("{{TITLE}}", title)
                      .replace("{{NUMBER}}", number).replace("{{AUTH_NAV}}", nav)
+                     .replace("{{MODULE_EXTRA_LINK}}", '<a href="/knowledge/library">従来の基礎知識・過去問向け解説</a>'
+                              if name == "optimization" else "")
                      .replace("{{ACCOUNT}}", "yes" if signed_in_user_id(request) else "no"),
                      headers={"Cache-Control": "private, no-store"}, active=name)
 
@@ -709,16 +714,23 @@ def learning_practice(
     seen: str = Query(default="", max_length=4096),
     previous: str = Query(default="", max_length=80),
     mode: Literal["all", "unseen", "review"] = "all",
+    kind: Literal["all", "calculation", "derivation", "proof"] = "all",
+    form: Literal["all", "single", "multi"] = "all",
 ):
     records = None
     if mode != "all":
         records = module_progress(name, require_user(request))["records"]
-    return JSONResponse(learning.draw(name, topic, seen, previous, records, mode),
+    return JSONResponse(learning.draw(name, topic, seen, previous, records, mode, kind, form),
                         headers={"Cache-Control": "no-store" if mode == "all" else "private, no-store"})
 
 
 @app.get("/knowledge")
-def knowledge_page():
+def knowledge_page(request: Request):
+    return module_page("optimization", request)
+
+
+@app.get("/knowledge/library", response_class=HTMLResponse)
+def knowledge_library_page():
     html_path = TEMPLATES_DIR / "knowledge.html"
 
     with open(html_path, "r", encoding="utf-8") as f:

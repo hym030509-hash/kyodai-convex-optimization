@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{TITLE}} | 京大最適化学習サイト</title>
   <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/learning.css?v=2">
+  <link rel="stylesheet" href="/static/learning.css?v=7">
   <script>
     window.MathJax = {
       tex: {
@@ -16,8 +16,9 @@
     };
   </script>
   <script async id="mathjax" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-  <script defer src="/static/learning.js?v=3"></script>
+  <script defer src="/static/learning.js?v=8"></script>
   <link rel="stylesheet" href="/static/study-ui.css?v=1">
+  <link rel="stylesheet" href="/static/math-readability.css?v=1">
 </head>
 <body class="module-page" data-module="{{MODULE}}" data-account="{{ACCOUNT}}">
   <a class="mk-skip" href="#main">本文へ移動</a>
@@ -40,6 +41,7 @@
         <a href="#lessons">知識点・例題</a>
         <a class="mk-practice-link" href="#practice">ランダム演習 <span aria-hidden="true">→</span></a>
         <a href="#references">参考文献</a>
+        {{MODULE_EXTRA_LINK}}
       </nav>
     </section>
     <p id="module-status" class="mk-status" role="status">教材を読み込んでいます…</p>
@@ -50,8 +52,16 @@
           <h2 id="lesson-title">知識点・例題</h2>
           <p>基本事項を押さえたら、例題に取り組んでから解答を開きましょう。</p>
         </div>
-        <nav id="topic-nav" class="mk-topic-nav" aria-label="知識点一覧"></nav>
-        <div id="lesson-list"></div>
+        <div class="mk-chapter-layout">
+          <aside class="mk-chapter-sidebar" aria-label="目次">
+            <div class="mk-chapter-heading"><strong>目次</strong><span id="chapter-position"></span></div>
+            <nav id="topic-nav" class="mk-topic-nav" aria-label="章一覧"></nav>
+            <label class="mk-chapter-picker" for="chapter-select">読む章を選ぶ
+              <select id="chapter-select"></select>
+            </label>
+          </aside>
+          <div id="lesson-list"></div>
+        </div>
       </section>
       <section id="practice" class="mk-area" aria-labelledby="practice-title">
         <div class="mk-title-row"><span class="mk-overline">02 / 演習</span>
@@ -62,6 +72,17 @@
           <div class="mk-controls">
             <div><label for="practice-topic">出題範囲</label><select id="practice-topic">
               <option value="">すべての分野</option></select></div>
+            <div><label for="practice-kind">問題の種類</label><select id="practice-kind">
+              <option value="all">すべて（ミックス）</option>
+              <option value="calculation">計算</option>
+              <option value="derivation">導出</option>
+              <option value="proof">証明</option>
+            </select></div>
+            <div><label for="practice-form">問題の形式</label><select id="practice-form">
+              <option value="all">すべての形式</option>
+              <option value="single">単問</option>
+              <option value="multi">小問つきの大問</option>
+            </select></div>
             <div id="practice-mode-wrap" hidden><label for="practice-mode">出題モード</label>
               <select id="practice-mode"><option value="all">ランダム</option>
                 <option value="unseen">未記録の問題</option><option value="review">要復習の問題</option>
