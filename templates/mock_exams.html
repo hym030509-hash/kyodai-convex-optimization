@@ -59,6 +59,7 @@
     <nav class="mock-jump" aria-label="模擬問題の回を選ぶ">
       <a href="#mock-01">第1回：制約つき二次計画</a>
       <a href="#mock-02">第2回：単体への射影</a>
+      <a href="#mock-03">第3回：最急降下法とジグザグ</a>
     </nav>
     <a class="mock-back" href="/problems-page">← 過去問一覧へ</a>
   </header>
@@ -243,6 +244,103 @@
         <p>これらを足すと \(\|p-q\|_2^2-\langle a-b,p-q\rangle\le 0\) を得る。Cauchy–Schwarzの不等式で \(\|p-q\|_2^2\le\|a-b\|_2\|p-q\|_2\)。\(p=q\) なら自明で、そうでなければ \(\|p-q\|_2\) で割って \(\|p-q\|_2\le\|a-b\|_2\) が従う。</p>
         <p>例えば \(a=(r,0,\ldots,0)^{\mathsf T}\)、\(b=(0,r,0,\ldots,0)^{\mathsf T}\) は異なる実行可能点なので、射影はそれぞれ自身に等しい。このとき距離は変わらず、定数を \(1\) 未満にはできない。</p>
         <p class="mock-note">希望配分に測定誤差が入っても、予算を固定したとき、補正後の配分同士の距離が入力の誤差より大きくなることはない。どの成分がゼロになるかが変わっても、この評価は成り立つ。</p>
+      </details>
+    </section>
+  </article>
+  <article aria-labelledby="mock-03-title" id="mock-03">
+    <section class="mock-card">
+      <h2 id="mock-03-title">第3回：最急降下法とジグザグ</h2>
+      <p class="mock-note">小問4問 · 演習の目安 35分 · 導出、証明、計算</p>
+      <p>実対称正定値行列 \(A\in\mathbb R^{n\times n}\) に対し、次の関数を最小化する。最小・最大固有値を \(m,L\) とし、\(0&lt;m&lt;L\) とする。</p>
+      <div class="mock-math">\[
+        f(x)=\dfrac12 x^{\mathsf T}Ax,\qquad
+        g_k=\nabla f(x_k)=Ax_k,\qquad
+        x_{k+1}=x_k-\alpha_k g_k.
+      \]</div>
+      <p>\(g_k=0\) なら反復を終了する。以下、直線探索の導出では \(g_k\ne0\) とする。</p>
+    </section>
+    <nav class="mock-jump" aria-label="第3回の小問へ移動">
+      <a href="#mock-03-i">(i) 厳密直線探索</a>
+      <a href="#mock-03-ii">(ii) 勾配の直交性</a>
+      <a href="#mock-03-iii">(iii) 固定幅の最悪ケース</a>
+      <a href="#mock-03-iv">(iv) ジグザグの具体例</a>
+    </nav>
+    <section id="mock-03-i" class="mock-card">
+      <h2>(i) 厳密直線探索で幅を決める</h2>
+      <p>\(\alpha\ge0\) における \(f(x_k-\alpha g_k)\) の最小点 \(\alpha_k\) を導出し、その一意性と目的値の減少量を示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>探索方向はすでに決まっている。ここではステップ幅だけを変数にして二次式を展開する。</p>
+        <div class="mock-math">\[
+          f(x_k-\alpha g_k)
+          =f(x_k)-\alpha\|g_k\|_2^2
+            +\dfrac{\alpha^2}{2}g_k^{\mathsf T}Ag_k .
+        \]</div>
+        <p>二次の係数は正なので停留点が唯一の最小点である。微分をゼロとおくと、次の正の値を得る。右の減少量はこの幅を上式に代入した結果である。</p>
+        <div class="mock-math">\[
+          \begin{aligned}
+          \alpha_k &= \dfrac{\|g_k\|_2^2}{g_k^{\mathsf T}Ag_k},\\
+          f(x_k)-f(x_{k+1})&=\dfrac{\|g_k\|_2^4}{2g_k^{\mathsf T}Ag_k}.
+          \end{aligned}
+        \]</div>
+      </details>
+    </section>
+    <section id="mock-03-ii" class="mock-card">
+      <h2>(ii) なぜ進む向きが直角に変わるのか</h2>
+      <p>厳密直線探索を使うと \(g_{k+1}^{\mathsf T}g_k=0\) となることを示せ。また、\(g_{k+1}\ne0\) の場合、直交性が最適点への到達を意味しない理由を述べよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <div class="mock-math">\[
+          \begin{aligned}
+          g_{k+1}&=g_k-\alpha_kAg_k,\\
+          g_{k+1}^{\mathsf T}g_k
+            &=\|g_k\|_2^2-\alpha_k g_k^{\mathsf T}Ag_k=0.
+          \end{aligned}
+        \]</div>
+        <p>最後の等号に (i) を使った。これは移動先で、直前の探索方向に沿っては増減がないという意味である。別の方向の傾きまで消えたわけではない。勾配が非零なら、次の探索方向は直前の方向と直交し、まだ下れる。</p>
+      </details>
+    </section>
+    <section id="mock-03-iii" class="mock-card">
+      <h2>(iii) 固定幅を選ぶならいくつか</h2>
+      <p>幅を \(\alpha&gt;0\) に固定する。非零の \(x\) にわたる一歩の目的値比 \(f(x-\alpha Ax)/f(x)\) の最大値を求め、その最大値を最小にする幅を導出せよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>固有値 \(\lambda_i\) に対応する正規直交固有ベクトルを \(u_i\) とし、\(x=\sum_i c_i u_i\) とおく。更新後、第 \(i\) 成分は \((1-\alpha\lambda_i)c_i\) になる。</p>
+        <div class="mock-math">\[
+          \dfrac{f(x-\alpha Ax)}{f(x)}
+          =\dfrac{\sum_i\lambda_i c_i^2(1-\alpha\lambda_i)^2}
+                  {\sum_i\lambda_i c_i^2}.
+        \]</div>
+        <p>比は各成分の倍率 \((1-\alpha\lambda_i)^2\) の加重平均である。最大の倍率を持つ固有ベクトルを選べば上界に達する。また \(|1-\alpha\lambda|\) は \(\lambda\) の凸関数なので、区間 \([m,L]\) での最大は端点のいずれか。従って求める最大値は \(q(\alpha)^2\) である。ただし</p>
+        <div class="mock-math">\[
+          q(\alpha)=\max\{|1-\alpha m|,|1-\alpha L|\}.
+        \]</div>
+        <p>二つの端点で符号が逆になり、絶対値が一致する幅を候補にする。それより小さい幅では \(1-\alpha m\) が候補での値より大きく、それより大きい幅では \(\alpha L-1\) が候補での値より大きい。よって最適幅と最悪目的値比は次である。</p>
+        <div class="mock-math">\[
+          \alpha_*=\dfrac{2}{m+L},\qquad
+          q(\alpha_*)^2=\left(\dfrac{L-m}{L+m}\right)^2.
+        \]</div>
+        <p class="mock-note">厳密直線探索は各点でこの固定幅も候補にできる。よってその一歩の目的値比は、上の最悪比を超えない。</p>
+      </details>
+    </section>
+    <section id="mock-03-iv" class="mock-card">
+      <h2>(iv) 直線探索でも遅くなる具体例</h2>
+      <p>\(A=\operatorname{diag}(1,4)\)、\(x_0=(1,\frac14)^{\mathsf T}\) とする。厳密直線探索で \(x_1,x_2\) を求めよ。次に任意の反復での目的値比を示し、(iii) の最悪比と比較せよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\(g_0=(1,1)^{\mathsf T}\) なので (i) の幅は \(\frac25\)。この幅では、第1成分に \(\frac35\)、第2成分に \(-\frac35\) が掛かる。すると次の勾配も、二成分の絶対値が等しい。従って (i) の分子と分母の比は次の一歩でも \(\frac25\) になる。</p>
+        <div class="mock-math">\[
+          \begin{aligned}
+          x_1&=\left(\dfrac35,-\dfrac3{20}\right)^{\mathsf T},\\
+          x_2&=\left(\dfrac9{25},\dfrac9{100}\right)^{\mathsf T}.
+          \end{aligned}
+        \]</div>
+        <p>同じ議論を繰り返すと、すべての反復で幅は \(\frac25\) である。二成分とも二乗すると \(\frac9{25}\) 倍になるので、目的値比も一定であり (iii) の上界と一致する。</p>
+        <div class="mock-math">\[
+          \dfrac{f(x_{k+1})}{f(x_k)}
+          =\dfrac9{25}=\left(\dfrac{4-1}{4+1}\right)^2 .
+        \]</div>
+        <p class="mock-note">第2成分だけ毎回符号が反転するため、点は横軸の上下を交互に移動する。同じ初期点で \(4\) を \(L&gt;1\)、\(\frac14\) を \(\frac1L\) に変えても、各歩の目的値比は \(\bigl((L-1)/(L+1)\bigr)^2\) となる。\(L\) が大きいほど、この比は \(1\) に近づく。一歩ごとに最善の幅を選んでも、細長い谷ではジグザグが続く。</p>
       </details>
     </section>
   </article>

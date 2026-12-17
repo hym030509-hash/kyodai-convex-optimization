@@ -82,18 +82,24 @@ class StudyAccessTest(unittest.TestCase):
             self.assertEqual(guest.status_code, 303)
             self.assertEqual(guest.headers["Cache-Control"], "private, no-store")
             self.assertNotIn("単体への射影", guest.text)
+            self.assertNotIn("最急降下法とジグザグ", guest.text)
             self.signup_and_login(c, "mock-exam-user", "/mock-exams")
             self.assertIn('href="/mock-exams"', c.get("/problems-page").text)
             mock = c.get("/mock-exams")
             self.assertEqual(mock.status_code, 200)
             self.assertEqual(mock.headers["Cache-Control"], "private, no-store")
-            for number, title in (("01", "制約つき二次計画"), ("02", "単体への射影とその安定性")):
+            for number, title in (
+                ("01", "制約つき二次計画"),
+                ("02", "単体への射影とその安定性"),
+                ("03", "最急降下法とジグザグ"),
+            ):
                 self.assertIn(title, mock.text)
                 self.assertIn(f'href="#mock-{number}"', mock.text)
                 for subpart in ("i", "ii", "iii", "iv"):
                     self.assertIn(f'id="mock-{number}-{subpart}"', mock.text)
-            self.assertEqual(mock.text.count("<details>"), 8)
-            self.assertEqual(mock.text.count("<summary>解答・解説を表示</summary>"), 8)
+                    self.assertIn(f'href="#mock-{number}-{subpart}"', mock.text)
+            self.assertEqual(mock.text.count("<details>"), 12)
+            self.assertEqual(mock.text.count("<summary>解答・解説を表示</summary>"), 12)
             self.assertEqual(len(c.get("/problems").json()), 31)
             c.get("/logout")
             self.assertEqual(c.get("/mock-exams").status_code, 303)
