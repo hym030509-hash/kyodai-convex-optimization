@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模擬問題 | 京大最適化学習サイト</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/study-ui.css?v=1">
+  <link rel="stylesheet" href="/static/math-readability.css">
+  <style>
+    .mock-head, .mock-card {
+      box-sizing: border-box; padding: clamp(14px, 4vw, 28px);
+      border: 1px solid var(--study-line); border-radius: 14px; background: #fff;
+      margin: 0 0 14px; line-height: 1.7;
+    }
+    .mock-head { background: linear-gradient(120deg, #fff, var(--study-soft)); }
+    .mock-head h1, .mock-card h2 { margin: 0 0 .5em; color: var(--study-ink); }
+    .mock-head h1 { font-size: clamp(28px, 6vw, 40px); }
+    .mock-card h2 { font-size: clamp(19px, 4vw, 24px); }
+    .mock-note { color: var(--study-copy); }
+    .mock-jump { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 14px; }
+    .mock-jump a, .mock-back {
+      min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px;
+      border-radius: 8px; background: var(--study-soft); color: var(--study-accent);
+      text-underline-offset: .2em;
+    }
+    .mock-card details { margin-top: 12px; padding: 0 10px 8px; border-radius: 8px; background: var(--study-soft); }
+    .mock-card summary { min-height: 44px; padding: 9px 3px; box-sizing: border-box; cursor: pointer; font-weight: 700; color: var(--study-accent); }
+    .mock-math { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0 0 5px; }
+    .mock-card { scroll-margin-top: 1rem; }
+    .mock-card:target { border-color: var(--study-accent); }
+    .mock-table { border-collapse: collapse; min-width: min(100%, 29rem); }
+    .mock-table th, .mock-table td { border: 1px solid #a9bbd5; padding: 6px 10px; text-align: left; white-space: nowrap; }
+    .mock-skip { position: absolute; left: -10000px; }
+    .mock-skip:focus { top: 6px; left: 6px; z-index: 1; padding: 8px; background: #fff; color: var(--study-accent); }
+  </style>
+  <script>
+    window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="archive-page">
+<a class="mock-skip" href="#mock-main">本文へ移動</a>
+<header class="site-header">
+  <a class="site-logo" href="/">京大最適化学習サイト</a>
+  <nav class="site-nav" aria-label="メインナビゲーション">
+    <a href="/problems-page">過去問一覧</a>
+    <a href="/mock-exams" aria-current="page">模擬問題</a>
+    <a href="/knowledge">基礎知識</a>
+    <a href="/mypage">マイページ</a>
+    <a href="/logout">ログアウト</a>
+  </nav>
+</header>
+<main id="mock-main" class="archive-main" tabindex="-1">
+  <header class="mock-head">
+    <p class="mock-note">数理工学・オペレーションズ・リサーチ</p>
+    <h1>模擬問題</h1>
+    <p>京大の過去問を参考に作成したオリジナル問題です。大学が出題した問題ではありません。</p>
+    <nav class="mock-jump" aria-label="模擬問題の回を選ぶ">
+      <a href="#mock-01">第1回：制約つき二次計画</a>
+      <a href="#mock-02">第2回：単体への射影</a>
+      <a href="#mock-03">第3回：最急降下法とジグザグ</a>
+    </nav>
+    <a class="mock-back" href="/problems-page">← 過去問一覧へ</a>
+  </header>
+  <article aria-labelledby="mock-01-title" id="mock-01">
+    <section class="mock-card">
+      <h2 id="mock-01-title">第1回：制約つき二次計画</h2>
+      <p class="mock-note">小問4問 · 演習の目安 35分 · 凸性、KKT条件、ラグランジュ双対</p>
+      <p>実数 \(t\) をパラメータとし、次の問題 \(\mathrm{P}(t)\) を考える。決定変数は \(x=(x_1,x_2)^{\mathsf T}\in\mathbb R^2\) である。</p>
+      <div class="mock-math">\[
+      \begin{aligned}
+        \text{最小化}\quad & f_t(x)=\tfrac12(x_1-t)^2+\tfrac12(x_2-1)^2,\\
+        \text{制約条件}\quad &g_1(x)=x_1+x_2-1\le 0,\qquad g_2(x)=-x_2\le 0.
+      \end{aligned}
+      \]</div>
+    </section>
+    <nav class="mock-jump" aria-label="小問へ移動">
+      <a href="#mock-01-i">(i) 最適解の存在と一意性</a>
+      <a href="#mock-01-ii">(ii) KKT条件</a>
+      <a href="#mock-01-iii">(iii) 最適解の計算</a>
+      <a href="#mock-01-iv">(iv) 双対問題</a>
+    </nav>
+    <section id="mock-01-i" class="mock-card">
+      <h2>(i) 最適解の存在と一意性</h2>
+      <p>任意の \(t\in\mathbb R\) に対して \(\mathrm{P}(t)\) の最適解が存在し、一意であることを示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>実行可能集合 \(C\) は二つの閉半空間の共通部分なので閉かつ凸である。また \(x^0=(0,1/2)^{\mathsf T}\) は両方の制約を厳密に満たし、\(C\) は空でない。</p>
+        <p>\(c_t=(t,1)^{\mathsf T}\) とおくと \(f_t(x)=\|x-c_t\|^2/2\) である。よって \(C\cap\{x:f_t(x)\le f_t(x^0)\}\) は点 \(x^0\) を含むコンパクト集合であり、連続関数 \(f_t\) はその上で最小値をとる。その集合の外にある実行可能点の目的値は \(f_t(x^0)\) より大きいので、得られた点が \(C\) 全体での最適解となる。</p>
+        <p>さらに \(\nabla^2 f_t=I_2\succ 0\) である。異なる二つの最適解があれば、その中点も実行可能であり、狭義凸性により中点での値が最適値より小さくなる。これは矛盾である。</p>
+      </details>
+    </section>
+    <section id="mock-01-ii" class="mock-card">
+      <h2>(ii) KKT条件</h2>
+      <p>\(g_1\) と \(g_2\) に対するラグランジュ乗数をそれぞれ \(\lambda,\mu\) とする。KKT条件を書き、それが最適性の必要十分条件となる理由を述べよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>ラグランジュ関数は \(L_t=f_t+\lambda(x_1+x_2-1)-\mu x_2\) である。従って条件は次の通り。</p>
+        <div class="mock-math">\[
+        \begin{aligned}
+        x_1-t+\lambda &=0, &x_2-1+\lambda-\mu &=0,\\
+        x_1+x_2-1 &\le0, &-x_2&\le0,\\
+        \lambda&\ge0, &\mu&\ge0,\\
+        \lambda(x_1+x_2-1)&=0, &\mu x_2&=0.
+        \end{aligned}
+        \]</div>
+        <p>必要性は、凸問題であり、小問 (i) の \(x^0\) が Slater 条件を満たすことから従う。十分性は、停留条件により \(x^*\) が凸関数 \(L_t(\cdot,\lambda,\mu)\) を最小化し、任意の実行可能点 \(x\) に対して \(f_t(x)\ge L_t(x,\lambda,\mu)\ge L_t(x^*,\lambda,\mu)=f_t(x^*)\) となることから従う。最後の等号には相補性を使った。</p>
+      </details>
+    </section>
+    <section id="mock-01-iii" class="mock-card">
+      <h2>(iii) 最適解の計算</h2>
+      <p>小問 (ii) を使い、すべての \(t\) について最適解 \(x^*(t)\) と対応する乗数を求めよ。制約が等号となる境界の場合も確認せよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <ol>
+          <li>\(\lambda=0\) の場合、停留条件より \(x_1=t,\ x_2=1+\mu&gt;0\)。相補性から \(\mu=0\) であり、\(g_1(x)=t\le0\) が必要。逆に \(t\le0\) ならこの候補はすべての条件を満たす。</li>
+          <li>\(\lambda&gt;0,\ \mu=0\) の場合、\(x_1+x_2=1\) に \(x_1=t-\lambda,\ x_2=1-\lambda\) を代入して \(\lambda=t/2\)。\(\lambda&gt;0\) と \(x_2\ge0\) を合わせると \(0&lt;t\le2\) となる。</li>
+          <li>\(\lambda&gt;0,\ \mu&gt;0\) の場合、相補性から \(x_1+x_2=1,\ x_2=0\)。従って \(x=(1,0)^{\mathsf T}\) であり、停留条件から \(\lambda=t-1,\ \mu=t-2\)。両方が正となるのは \(t&gt;2\) である。</li>
+        </ol>
+        <div class="mock-math" tabindex="0" role="region" aria-label="最適解と乗数の一覧">
+          <table class="mock-table">
+            <thead><tr><th scope="col">範囲</th><th scope="col">\(x^*(t)\)</th><th scope="col">\((\lambda^*,\mu^*)\)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">\(t\le0\)</th><td>\((t,1)^{\mathsf T}\)</td><td>\((0,0)\)</td></tr>
+              <tr><th scope="row">\(0&lt;t\le2\)</th><td>\((t/2,1-t/2)^{\mathsf T}\)</td><td>\((t/2,0)\)</td></tr>
+              <tr><th scope="row">\(t&gt;2\)</th><td>\((1,0)^{\mathsf T}\)</td><td>\((t-1,t-2)\)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>\(t=0\) では \(g_1=0\) だが \(\lambda^*=0\)。\(t=2\) では両制約が等号だが \(\mu^*=0\)。「制約が等号」と「対応する乗数が正」は同じではない。</p>
+      </details>
+    </section>
+    <section id="mock-01-iv" class="mock-card">
+      <h2>(iv) 双対問題と最適値</h2>
+      <p>双対関数 \(d_t(\lambda,\mu)=\inf_{x\in\mathbb R^2} L_t(x,\lambda,\mu)\) を求め、ラグランジュ双対問題を書け。小問 (iii) を用いて主問題と双対問題の最適値が一致することを示し、最適値を \(t\) の関数として表せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\(x_1\) と \(x_2\) の二次項をそれぞれ平方完成する。\(x_1=t-\lambda,\ x_2=1-\lambda+\mu\) で二つの平方項はゼロになるので、残る定数項は次の通り。</p>
+        <div class="mock-math">\[
+          d_t(\lambda,\mu)=t\lambda-\mu-\tfrac12\lambda^2-\tfrac12(\lambda-\mu)^2.
+        \]</div>
+        <p>従って双対問題は \(\lambda,\mu\ge0\) のもとで \(d_t(\lambda,\mu)\) を最大化する問題である。小問 (iii) の \((\lambda^*,\mu^*)\) に対し、停留条件により \(x^*\) は \(L_t\) の最小点で、相補性より \(d_t(\lambda^*,\mu^*)=L_t(x^*,\lambda^*,\mu^*)=f_t(x^*)\)。一方、弱双対性から任意の非負乗数に対し \(d_t(\lambda,\mu)\le f_t(x^*)\)。よってこの乗数が双対最適解で、両方の最適値が一致する。</p>
+        <p>主問題の解を \(f_t\) に代入すると次を得る。</p>
+        <div class="mock-math">\[
+          v(t)=
+          \begin{cases}
+          0 & (t\le0),\\
+          t^2/4 & (0&lt;t\le2),\\
+          ((t-1)^2+1)/2 & (t&gt;2).
+          \end{cases}
+        \]</div>
+        <p>境界 \(t=0,2\) に隣り合う式を代入すると、それぞれ \(0,1\) で一致する。</p>
+      </details>
+    </section>
+  </article>
+
+  <article aria-labelledby="mock-02-title" id="mock-02">
+    <section class="mock-card">
+      <h2 id="mock-02-title">第2回：単体への射影とその安定性</h2>
+      <p class="mock-note">小問4問 · 演習の目安 40分 · 変分不等式、KKT条件、場合分け</p>
+      <p>予算 \(r\) を \(n\) 個の項目に非負の量として配分する。希望配分 \(a\) が実行可能とは限らないので、希望との差の二乗和が最小となる配分を求めたい。以下、\(n\ge 2\)、\(r&gt;0\)、\(a\in\mathbb R^n\) とする。</p>
+      <div class="mock-math">\[
+        C_r=\left\{x\in\mathbb R^n:\ x_i\ge 0\ (1\le i\le n),\ \sum_{i=1}^n x_i=r\right\},
+        \qquad P_r(a)=\operatorname*{arg\,min}_{x\in C_r}\frac{1}{2}\|x-a\|_2^2.
+      \]</div>
+    </section>
+    <nav class="mock-jump" aria-label="第2回の小問へ移動">
+      <a href="#mock-02-i">(i) 射影の特徴づけ</a>
+      <a href="#mock-02-ii">(ii) しきい値の導出</a>
+      <a href="#mock-02-iii">(iii) 予算による場合分け</a>
+      <a href="#mock-02-iv">(iv) 射影の安定性</a>
+    </nav>
+    <section id="mock-02-i" class="mock-card">
+      <h2>(i) 射影の特徴づけ</h2>
+      <p>\(P_r(a)\) が存在して一意であることを示せ。さらに \(p\in C_r\) が \(P_r(a)\) であるための必要十分条件が \(\langle a-p,x-p\rangle\le 0\)（すべての \(x\in C_r\)）であることを示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\((r/n,\ldots,r/n)\in C_r\) であり、各座標は \(0\le x_i\le r\) を満たす。したがって \(C_r\) は空でないコンパクト凸集合である。目的関数は連続なので最小値をとり、狭義凸なので、異なる二点が最適なら中点で値が下がる。よって解は一意である。</p>
+        <p>必要性：\(p\) が最適なら、凸性により \(p+t(x-p)\in C_r\)（\(0\le t\le 1\)）。この線分上で目的関数は \(t=0\) で最小なので、そこでの右微分 \(\langle p-a,x-p\rangle\) は非負である。</p>
+        <p>十分性：条件を仮定して二乗を展開する。右辺の二項はいずれも非負なので、\(p\) が最適である。</p>
+        <div class="mock-math">\[
+          \frac{1}{2}\|x-a\|_2^2-\frac{1}{2}\|p-a\|_2^2
+          =\langle p-a,x-p\rangle+\frac{1}{2}\|x-p\|_2^2.
+        \]</div>
+      </details>
+    </section>
+    <section id="mock-02-ii" class="mock-card">
+      <h2>(ii) しきい値の導出</h2>
+      <p>KKT条件を用い、\(p_i=\max(a_i-\lambda,0)\) と書けることを示せ。和の制約を満たす \(\lambda\in\mathbb R\) は一意であることも示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>等式制約に \(\lambda\in\mathbb R\)、不等式 \(-x_i\le 0\) に \(\mu_i\ge 0\) を対応させる。目的関数は凸、制約はアフィンで、\((r/n,\ldots,r/n)\) がすべての不等式を厳密に満たすので、Slater条件によりKKT条件は必要十分である。</p>
+        <div class="mock-math">\[
+          p_i-a_i+\lambda-\mu_i=0,\qquad
+          p_i\ge 0,\qquad \mu_i\ge 0,\qquad \mu_i p_i=0,\qquad
+          \sum_{i=1}^n p_i=r.
+        \]</div>
+        <p>\(p_i&gt;0\) なら \(\mu_i=0\) より \(p_i=a_i-\lambda\)。\(p_i=0\) なら \(\mu_i=\lambda-a_i\ge 0\) より \(a_i\le\lambda\)。したがって \(p_i=\max(a_i-\lambda,0)\) である。</p>
+        <p>\(S(\lambda)=\sum_i\max(a_i-\lambda,0)\) は連続である。\(M=\max_i a_i\) に対して \(S(M)=0\)、\(\lambda\to-\infty\) で \(S(\lambda)\to\infty\)。さらに \(\lambda&lt;M\) では最大成分に対応する項が厳密に減少し、残りも非増加である。よって \(r&gt;0\) を満たす解 \(\lambda&lt;M\) はただ一つである。</p>
+        <p class="mock-note">非負制約のない場合は全成分から同じ量を引くだけ。非負制約がある場合は、負になる成分をゼロにし、残る成分だけで合計を合わせる。</p>
+      </details>
+    </section>
+    <section id="mock-02-iii" class="mock-card">
+      <h2>(iii) 予算による場合分け</h2>
+      <p>\(a=(3,2,0)^{\mathsf T}\) とする。すべての \(r&gt;0\) に対して \(P_r(a)\) を求め、正となる成分が切り替わる境界を確かめよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>(ii) のしきい値を使うと、\(\lambda\) が \(2\) を下回ると第2成分が、\(0\) を下回ると第3成分が正になる。境界での予算は \(S(2)=1\)、\(S(0)=5\) である。それぞれの区間で正の成分だけを足して \(r\) とおく。</p>
+        <div class="mock-math">\[
+          \lambda=
+          \begin{cases}
+            3-r &amp; (0&lt;r\le 1),\\
+            \dfrac{5-r}{2} &amp; (1&lt;r\le 5),\\
+            \dfrac{5-r}{3} &amp; (r&gt;5).
+          \end{cases}
+        \]</div>
+        <div class="mock-math">\[
+          P_r(a)=
+          \begin{cases}
+            (r,0,0)^{\mathsf T} &amp; (0&lt;r\le 1),\\
+            \left(\dfrac{r+1}{2},\dfrac{r-1}{2},0\right)^{\mathsf T} &amp; (1&lt;r\le 5),\\
+            \left(\dfrac{r+4}{3},\dfrac{r+1}{3},\dfrac{r-5}{3}\right)^{\mathsf T} &amp; (r&gt;5).
+          \end{cases}
+        \]</div>
+        <p>\(r=1\) では第2成分はまだゼロで、隣の式に代入しても \((1,0,0)^{\mathsf T}\)。\(r=5\) では第3成分はまだゼロで、両側の式は \((3,2,0)^{\mathsf T}\) で一致する。</p>
+      </details>
+    </section>
+    <section id="mock-02-iv" class="mock-card">
+      <h2>(iv) 射影の安定性</h2>
+      <p>\(r\) を固定する。任意の \(a,b\in\mathbb R^n\) について、次の不等式を (i) から導け。</p>
+      <div class="mock-math">\[
+        \|P_r(a)-P_r(b)\|_2^2
+        \le \langle a-b,P_r(a)-P_r(b)\rangle .
+      \]</div>
+      <p>さらに \(P_r\) が \(1\)-Lipschitzであることを示し、定数 \(1\) が改善できない例を挙げよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\(p=P_r(a)\)、\(q=P_r(b)\) とする。(i) で \(p\) に対する比較点を \(q\)、\(q\) に対する比較点を \(p\) に選ぶ。同じ集合 \(C_r\) に属するため、どちらも比較点として使える。</p>
+        <div class="mock-math">\[
+          \langle a-p,q-p\rangle\le 0,\qquad
+          \langle b-q,p-q\rangle\le 0.
+        \]</div>
+        <p>これらを足すと \(\|p-q\|_2^2-\langle a-b,p-q\rangle\le 0\) を得る。Cauchy–Schwarzの不等式で \(\|p-q\|_2^2\le\|a-b\|_2\|p-q\|_2\)。\(p=q\) なら自明で、そうでなければ \(\|p-q\|_2\) で割って \(\|p-q\|_2\le\|a-b\|_2\) が従う。</p>
+        <p>例えば \(a=(r,0,\ldots,0)^{\mathsf T}\)、\(b=(0,r,0,\ldots,0)^{\mathsf T}\) は異なる実行可能点なので、射影はそれぞれ自身に等しい。このとき距離は変わらず、定数を \(1\) 未満にはできない。</p>
+        <p class="mock-note">希望配分に測定誤差が入っても、予算を固定したとき、補正後の配分同士の距離が入力の誤差より大きくなることはない。どの成分がゼロになるかが変わっても、この評価は成り立つ。</p>
+      </details>
+    </section>
+  </article>
+  <article aria-labelledby="mock-03-title" id="mock-03">
+    <section class="mock-card">
+      <h2 id="mock-03-title">第3回：最急降下法とジグザグ</h2>
+      <p class="mock-note">小問4問 · 演習の目安 35分 · 導出、証明、計算</p>
+      <p>実対称正定値行列 \(A\in\mathbb R^{n\times n}\) に対し、次の関数を最小化する。最小・最大固有値を \(m,L\) とし、\(0&lt;m&lt;L\) とする。</p>
+      <div class="mock-math">\[
+        f(x)=\dfrac12 x^{\mathsf T}Ax,\qquad
+        g_k=\nabla f(x_k)=Ax_k,\qquad
+        x_{k+1}=x_k-\alpha_k g_k.
+      \]</div>
+      <p>\(g_k=0\) なら反復を終了する。以下、直線探索の導出では \(g_k\ne0\) とする。</p>
+    </section>
+    <nav class="mock-jump" aria-label="第3回の小問へ移動">
+      <a href="#mock-03-i">(i) 厳密直線探索</a>
+      <a href="#mock-03-ii">(ii) 勾配の直交性</a>
+      <a href="#mock-03-iii">(iii) 固定幅の最悪ケース</a>
+      <a href="#mock-03-iv">(iv) ジグザグの具体例</a>
+    </nav>
+    <section id="mock-03-i" class="mock-card">
+      <h2>(i) 厳密直線探索で幅を決める</h2>
+      <p>\(\alpha\ge0\) における \(f(x_k-\alpha g_k)\) の最小点 \(\alpha_k\) を導出し、その一意性と目的値の減少量を示せ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>探索方向はすでに決まっている。ここではステップ幅だけを変数にして二次式を展開する。</p>
+        <div class="mock-math">\[
+          f(x_k-\alpha g_k)
+          =f(x_k)-\alpha\|g_k\|_2^2
+            +\dfrac{\alpha^2}{2}g_k^{\mathsf T}Ag_k .
+        \]</div>
+        <p>二次の係数は正なので停留点が唯一の最小点である。微分をゼロとおくと、次の正の値を得る。右の減少量はこの幅を上式に代入した結果である。</p>
+        <div class="mock-math">\[
+          \begin{aligned}
+          \alpha_k &= \dfrac{\|g_k\|_2^2}{g_k^{\mathsf T}Ag_k},\\
+          f(x_k)-f(x_{k+1})&=\dfrac{\|g_k\|_2^4}{2g_k^{\mathsf T}Ag_k}.
+          \end{aligned}
+        \]</div>
+      </details>
+    </section>
+    <section id="mock-03-ii" class="mock-card">
+      <h2>(ii) なぜ進む向きが直角に変わるのか</h2>
+      <p>厳密直線探索を使うと \(g_{k+1}^{\mathsf T}g_k=0\) となることを示せ。また、\(g_{k+1}\ne0\) の場合、直交性が最適点への到達を意味しない理由を述べよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <div class="mock-math">\[
+          \begin{aligned}
+          g_{k+1}&=g_k-\alpha_kAg_k,\\
+          g_{k+1}^{\mathsf T}g_k
+            &=\|g_k\|_2^2-\alpha_k g_k^{\mathsf T}Ag_k=0.
+          \end{aligned}
+        \]</div>
+        <p>最後の等号に (i) を使った。これは移動先で、直前の探索方向に沿っては増減がないという意味である。別の方向の傾きまで消えたわけではない。勾配が非零なら、次の探索方向は直前の方向と直交し、まだ下れる。</p>
+      </details>
+    </section>
+    <section id="mock-03-iii" class="mock-card">
+      <h2>(iii) 固定幅を選ぶならいくつか</h2>
+      <p>幅を \(\alpha&gt;0\) に固定する。非零の \(x\) にわたる一歩の目的値比 \(f(x-\alpha Ax)/f(x)\) の最大値を求め、その最大値を最小にする幅を導出せよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>固有値 \(\lambda_i\) に対応する正規直交固有ベクトルを \(u_i\) とし、\(x=\sum_i c_i u_i\) とおく。更新後、第 \(i\) 成分は \((1-\alpha\lambda_i)c_i\) になる。</p>
+        <div class="mock-math">\[
+          \dfrac{f(x-\alpha Ax)}{f(x)}
+          =\dfrac{\sum_i\lambda_i c_i^2(1-\alpha\lambda_i)^2}
+                  {\sum_i\lambda_i c_i^2}.
+        \]</div>
+        <p>比は各成分の倍率 \((1-\alpha\lambda_i)^2\) の加重平均である。最大の倍率を持つ固有ベクトルを選べば上界に達する。また \(|1-\alpha\lambda|\) は \(\lambda\) の凸関数なので、区間 \([m,L]\) での最大は端点のいずれか。従って求める最大値は \(q(\alpha)^2\) である。ただし</p>
+        <div class="mock-math">\[
+          q(\alpha)=\max\{|1-\alpha m|,|1-\alpha L|\}.
+        \]</div>
+        <p>二つの端点で符号が逆になり、絶対値が一致する幅を候補にする。それより小さい幅では \(1-\alpha m\) が候補での値より大きく、それより大きい幅では \(\alpha L-1\) が候補での値より大きい。よって最適幅と最悪目的値比は次である。</p>
+        <div class="mock-math">\[
+          \alpha_*=\dfrac{2}{m+L},\qquad
+          q(\alpha_*)^2=\left(\dfrac{L-m}{L+m}\right)^2.
+        \]</div>
+        <p class="mock-note">厳密直線探索は各点でこの固定幅も候補にできる。よってその一歩の目的値比は、上の最悪比を超えない。</p>
+      </details>
+    </section>
+    <section id="mock-03-iv" class="mock-card">
+      <h2>(iv) 直線探索でも遅くなる具体例</h2>
+      <p>\(A=\operatorname{diag}(1,4)\)、\(x_0=(1,\frac14)^{\mathsf T}\) とする。厳密直線探索で \(x_1,x_2\) を求めよ。次に任意の反復での目的値比を示し、(iii) の最悪比と比較せよ。</p>
+      <details>
+        <summary>解答・解説を表示</summary>
+        <p>\(g_0=(1,1)^{\mathsf T}\) なので (i) の幅は \(\frac25\)。この幅では、第1成分に \(\frac35\)、第2成分に \(-\frac35\) が掛かる。すると次の勾配も、二成分の絶対値が等しい。従って (i) の分子と分母の比は次の一歩でも \(\frac25\) になる。</p>
+        <div class="mock-math">\[
+          \begin{aligned}
+          x_1&=\left(\dfrac35,-\dfrac3{20}\right)^{\mathsf T},\\
+          x_2&=\left(\dfrac9{25},\dfrac9{100}\right)^{\mathsf T}.
+          \end{aligned}
+        \]</div>
+        <p>同じ議論を繰り返すと、すべての反復で幅は \(\frac25\) である。二成分とも二乗すると \(\frac9{25}\) 倍になるので、目的値比も一定であり (iii) の上界と一致する。</p>
+        <div class="mock-math">\[
+          \dfrac{f(x_{k+1})}{f(x_k)}
+          =\dfrac9{25}=\left(\dfrac{4-1}{4+1}\right)^2 .
+        \]</div>
+        <p class="mock-note">第2成分だけ毎回符号が反転するため、点は横軸の上下を交互に移動する。同じ初期点で \(4\) を \(L&gt;1\)、\(\frac14\) を \(\frac1L\) に変えても、各歩の目的値比は \(\bigl((L-1)/(L+1)\bigr)^2\) となる。\(L\) が大きいほど、この比は \(1\) に近づく。一歩ごとに最善の幅を選んでも、細長い谷ではジグザグが続く。</p>
+      </details>
+    </section>
+  </article>
+</main>
+</body>
+</html>

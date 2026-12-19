@@ -70,6 +70,7 @@ app.add_middleware(
 LOGIN_DUMMY_HASH = bcrypt.hashpw(secrets.token_bytes(32), bcrypt.gensalt())
 
 PRIVATE_EXACT = {
+    "/mock-exams",
     "/problems-page", "/problems", "/metadata", "/mypage", "/study-dashboard",
     "/my-mistakes", "/mypage-stats", "/year-progress", "/recent-solved",
     "/login", "/register", "/logout",
@@ -216,6 +217,14 @@ def problems_page(request: Request):
         return site_html(f.read())
 
 
+@app.get("/mock-exams", response_class=HTMLResponse)
+def mock_exams_page(request: Request):
+    if signed_in_user_id(request) is None:
+        return login_redirect(request)
+    content = (TEMPLATES_DIR / "mock_exams.html").read_text(encoding="utf-8")
+    return site_html(content)
+
+
 @app.get("/problem/{problem_id}", response_class=HTMLResponse)
 def problem_page(problem_id: str, request: Request):
     if signed_in_user_id(request) is None:
@@ -297,7 +306,7 @@ def safe_destination(value: str | None) -> str:
         return "/mypage"
     if target.scheme or target.netloc:
         return "/mypage"
-    if target.path not in {"/", "/mypage", "/problems-page", "/ode", "/complex-functions", "/knowledge", "/knowledge/library"} and not re.fullmatch(
+    if target.path not in {"/", "/mypage", "/problems-page", "/mock-exams", "/ode", "/complex-functions", "/knowledge", "/knowledge/library"} and not re.fullmatch(
         r"/problem/[^/]+", target.path
     ):
         return "/mypage"
