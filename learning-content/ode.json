@@ -122,7 +122,7 @@
     {
       "anchor": "lesson-7",
       "title": "線形連立系と行列指数関数",
-      "body": "【一つの高階式を、複数の一階式にする】\n例えば $x''+a x'+b x=f(t)$ なら $X=(x,x')^\\top$ と置く。初期値に位置と速度を両方入れれば、一階の状態方程式になる。\n\\[ X'=\\begin{pmatrix}0&1\\\\-b&-a\\end{pmatrix}X+\n             \\begin{pmatrix}0\\\\f(t)\\end{pmatrix}. \\]\n一階方程式が複数あるときも、独立変数は同じ $t$。この表現は振動や回路を数値計算するときにも使われる。\n\n【同次系は行列指数関数】\n定数行列 $A$ に対して\n\\[\n e^{tA}=\\sum_{j=0}^\\infty\\frac{t^jA^j}{j!},\n \\qquad X(t)=e^{(t-t_0)A}X_0.\n\\]\n$(e^{tA})'=Ae^{tA}$ と $e^{0A}=I$ を確認すればよい。$A=P\\Lambda P^{-1}$ なら $e^{tA}=P e^{t\\Lambda}P^{-1}$。同じ計算を固有ベクトルの一次結合で行ってもよい。対角化できなくても、たとえば $A=\\lambda I+N$ と分けて $N^2=0$ なら $e^{tA}=e^{\\lambda t}(I+tN)$。三角行列なら、独立な成分を先に解くほうが速いこともある。\n\n【入力があれば定数を関数にする】\n$X'=AX+F(t)$ に対し $Z=e^{-(t-t_0)A}X$ と置くと、$AX$ が打ち消されて $Z'=e^{-(t-t_0)A}F(t)$。初期値を含む式は\n\\[\n X(t)=e^{(t-t_0)A}X_0+\n       \\int_{t_0}^t e^{(t-s)A}F(s)\\,\\mathrm ds.\n\\]\n第一項は初期状態による応答、第二項は時刻 $s$ に加わった入力を、その後の時間だけ伝えた応答の和。積分の中の指数が $t-s$ になる理由はここにある。$A$ が時刻に依存する場合は、一般にはこの定数行列の式をそのまま使えない。",
+      "body": "【一つの高階式を、複数の一階式にする】\n例えば $x''+a x'+b x=f(t)$ なら $X=(x,x')^\\top$ と置く。初期値に位置と速度を両方入れれば、一階の状態方程式になる。\n\\[ X'=\\begin{pmatrix}0&1\\\\-b&-a\\end{pmatrix}X+\n             \\begin{pmatrix}0\\\\f(t)\\end{pmatrix}. \\]\n一階方程式が複数あるときも、独立変数は同じ $t$。この表現は振動や回路を数値計算するときにも使われる。\n\n【同次系は行列指数関数】\n定数行列 $A$ に対して\n\\[\n e^{tA}=\\sum_{j=0}^\\infty\\frac{t^jA^j}{j!},\n \\qquad X(t)=e^{(t-t_0)A}X_0.\n\\]\n$(e^{tA})'=Ae^{tA}$ と $e^{0A}=I$ を確認すればよい。$A=P\\Lambda P^{-1}$ なら $e^{tA}=P e^{t\\Lambda}P^{-1}$。同じ計算を固有ベクトルの一次結合で行ってもよい。対角化できなくても、たとえば $A=\\lambda I+N$ と分けて $N^2=0$ なら $e^{tA}=e^{\\lambda t}(I+tN)$。三角行列なら、独立な成分を先に解くほうが速いこともある。\n\n【入力があれば定数を関数にする】\n$X'=AX+F(t)$ に対し $Z=e^{-(t-t_0)A}X$ と置くと、$AX$ が打ち消されて $Z'=e^{-(t-t_0)A}F(t)$。初期値を含む式は\n\\[\n X(t)=e^{(t-t_0)A}X_0+\n       \\int_{t_0}^t e^{(t-s)A}F(s)\\,\\mathrm ds.\n\\]\n第一項は初期状態による応答、第二項は時刻 $s$ に加わった入力を、その後の時間だけ伝えた応答の和。積分の中の指数が $t-s$ になる理由はここにある。$A$ が時刻に依存する場合は、一般にはこの定数行列の式をそのまま使えない。\n\n【定数入力：逆行列がないとき】\n$X'=AX+b$ で $A$ が可逆なら、定数解 $X_*=-A^{-1}b$ を引けば同次系になる。では $\\det A=0$ ならどうするか。まず $AX_*=-b$ が解けるかを確認する。例えば行ベクトル $w^\\top$ が $w^\\top A=0$ を満たすと、\n\\[\n \\frac{\\mathrm d}{\\mathrm dt}(w^\\top X)=w^\\top b.\n\\]\n$w^\\top b\\ne0$ なら定数解は存在せず、その成分は時間に比例して変化する。逆行列を使わなくても、定数変化法の積分公式は成り立つ。固有値が $0$ の成分に定数入力が入ると、$\\int_0^t 1\\,\\mathrm ds=t$ が現れる。次の演習で、差が一定値に近づいても二つの状態自体は発散し得ることを確かめよう。",
       "example": {
         "prompt": "$u'=u+v,\\quad v'=v+e^t,\\quad u(0)=v(0)=0$ を解け。",
         "method": "三角系なので下から解く",
@@ -836,6 +836,21 @@
       "compare": "三角系の解法では第二成分が第一成分に入力される様子が見えます。"
     },
     {
+      "id": "ode-theory-singular-constant-input",
+      "topic": "逆行列がない連立系と定数入力",
+      "category": "線形連立系と行列指数関数",
+      "kind": "derivation",
+      "format": "multi",
+      "prompt": "$u,v$ を実数値関数とし、定数 $p,q\\in\\mathbb R$ に対して\n\\[\n u'=-2u+2v+p,\\qquad v'=u-v+q\n\\]\nを考える。\n(1) 係数行列 $A$ の行列式と固有値を求め、定数解が存在するための必要十分条件を導け。存在する場合は定数解をすべて求めよ。\n(2) $p=1,q=0$、$u(0)=v(0)=0$ の解を求めよ。\n(3) 任意の初期値について、$t\\ge0$ で解が有界となるための $p,q$ の必要十分条件を示せ。有界である場合の $t\\to\\infty$ の極限も初期値を用いて表せ。",
+      "method": "差と重み付き和を未知関数にする",
+      "solution": "(1) $A=\\begin{pmatrix}-2&2\\\\1&-1\\end{pmatrix}$ なので $\\det A=0$。特性多項式は $\\lambda(\\lambda+3)$ で、固有値は $0,-3$。そこで\n\\[\n s=u+2v,\\qquad d=u-v\n\\]\nと置き、元の二式を足し引きする。\n\\[\n s'=p+2q,\\qquad d'=-3d+p-q.\n\\]\n変換は可逆で $u=(s+2d)/3$、$v=(s-d)/3$。定数解には $p+2q=0$ が必要で、これが成り立てば $d=(p-q)/3=-q$、$s$ は任意の定数でよい。従って全ての定数解は $(u,v)=(a-q,a)$、$a\\in\\mathbb R$。\n(2) $s(0)=d(0)=0$。$s'=1$ から $s=t$。$d'+3d=1$ に積分因子 $e^{3t}$ を掛けると $d=(1-e^{-3t})/3$。従って\n\\[\n \\begin{aligned}\n u(t)&=\\frac{t}{3}+\\frac{2}{9}(1-e^{-3t}),\\\\\n v(t)&=\\frac{t}{3}-\\frac{1}{9}(1-e^{-3t}).\n \\end{aligned}\n\\]\n初期値は零で、差は $1/3$ に近づくが、両成分は増加し続ける。\n(3) $s_0=u(0)+2v(0)$、$d_0=u(0)-v(0)$ とおく。一般に\n\\[\n \\begin{aligned}\n s(t)&=s_0+(p+2q)t,\\\\\n d(t)&=\\frac{p-q}{3}\n   +\\left(d_0-\\frac{p-q}{3}\\right)e^{-3t}.\n \\end{aligned}\n\\]\n$d$ は常に有界であるが、$s$ は $p+2q\\ne0$ なら非有界。可逆変換より解が有界である必要十分条件は $p+2q=0$。この場合 $d(t)\\to-q$、$s(t)=s_0$ なので\n\\[\n \\lim_{t\\to\\infty}(u(t),v(t))\n =\\left(\\frac{s_0-2q}{3},\\frac{s_0+q}{3}\\right).\n\\]\n初期値で決まる定数解に収束する。",
+      "alternate": {
+        "title": "固有空間への射影と行列指数関数",
+        "body": "(1) 固有ベクトルは固有値 $0$ に対して $(1,1)^\\top$、固有値 $-3$ に対して $(-2,1)^\\top$。従って $\\det A=0$。$b=(p,q)^\\top$ が $\\operatorname{im} A$ に属するときに限り $AX_*=-b$ が解ける。$\\operatorname{im}A$ は $(-2,1)^\\top$ の張る直線だから条件は $p+2q=0$。元の二式に戻せば定数解は $(a-q,a)$。\n(2) $A^2=-3A$ から射影行列\n\\[\n P_0=I+\\frac{A}{3},\\qquad P_-= -\\frac{A}{3}\n\\]\nを得る。$P_0+P_-=I$、$AP_0=0$、$AP_-=-3P_-$ なので\n\\[\n e^{tA}=P_0+e^{-3t}P_-.\n\\]\n定数変化法を使うと、$X_0=(u(0),v(0))^\\top$ に対して\n\\[\n \\begin{aligned}\n X(t)={}&P_0X_0+e^{-3t}P_-X_0\\\\\n &+tP_0b+\\frac{1-e^{-3t}}{3}P_-b.\n \\end{aligned}\n\\]\n特に $b=(1,0)^\\top$ のとき\n\\[\n P_0b=\\frac13\\begin{pmatrix}1\\\\1\\end{pmatrix},\n \\qquad P_-b=\\frac13\\begin{pmatrix}2\\\\-1\\end{pmatrix}.\n\\]\n$X_0=0$ とともに代入すれば第1解法と一致する。\n(3) 半直線 $t\\ge0$ で指数項と定数項は有界。従って解が有界であるのは $P_0b=0$ のときに限る。その条件は\n\\[\n P_0b=\\frac{p+2q}{3}\n \\begin{pmatrix}1\\\\1\\end{pmatrix}=0.\n\\]\nこのとき極限は $P_0X_0+\\frac13P_-b$。$p=-2q$ なので $P_-b=b$。成分に直すと $(\\frac{s_0-2q}{3},\\frac{s_0+q}{3})$ を得る。"
+      },
+      "compare": "二成分なら加減法で $s$ と $d$ を見つけると少ない計算で済む。行列法は固有値が $0$ の成分への入力だけが時間の一次項を生むことを直接示す。$A^{-1}$ を含む公式はこの $A$ には使えないが、積分公式には逆行列を必要としない。"
+    },
+    {
       "id": "ode-theory-24",
       "topic": "同次線形解の零点",
       "category": "1階線形・ベルヌーイ形・リッカチ形",
@@ -908,6 +923,10 @@
     {
       "citation": "William F. Trench, Elementary Differential Equations with Boundary Value Problems, §7.3 “Series Solutions Near an Ordinary Point I,” Mathematics LibreTexts 掲載版。通常点の級数解と係数比較。2026年12月25日閲覧。",
       "url": "https://math.libretexts.org/Bookshelves/Differential_Equations/Elementary_Differential_Equations_with_Boundary_Value_Problems_%28Trench%29/07%3A_Series_Solutions_of_Linear_Second_Order_Equations/7.03%3A_Series_Solutions_Near_an_Ordinary_Point_I"
+    },
+    {
+      "citation": "Arthur Mattuck, Haynes Miller, Jeremy Orloff, John Lewis, 18.03SC Differential Equations（2011年秋学期）, MIT OpenCourseWare, “Inhomogeneous Case: Variation of Parameters Formula.” 基本行列による定数変化法の積分公式。2026年12月27日閲覧。",
+      "url": "https://www.ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/mit18_03scf11_s35_8text.pdf"
     }
   ]
 }
